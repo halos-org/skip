@@ -285,6 +285,18 @@ describe('WidgetBmsComponent', () => {
         expect(host.querySelector('tspan.bms-soc-unit')?.textContent).toBe('%');
     });
 
+    it('rounds remaining energy to a readable precision', () => {
+        // The kWh conversion of capacity.remaining (joules) is rarely a round number;
+        // printed raw it showed as e.g. "1.7168641666666666kWh" in the bank gauge.
+        const internals = component as unknown as {
+            formatEnergy: (value: number | null | undefined) => string;
+        };
+        expect(internals.formatEnergy(1.7168641666666666)).toBe('1.72kWh');
+        expect(internals.formatEnergy(12.345)).toBe('12.3kWh');
+        expect(internals.formatEnergy(100)).toBe('100kWh');
+        expect(internals.formatEnergy(null)).toBe('');
+    });
+
     // Guards #360: the layout-constant getters must yield well-formed geometry. The
     // NaN only appears when >=2 electrical specs share a test bundle, so this bites
     // in the full suite, not when this spec runs alone.
