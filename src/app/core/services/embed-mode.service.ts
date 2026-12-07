@@ -12,10 +12,21 @@ import { Injectable, signal } from '@angular/core';
  * Both are read ONCE from `window.location.search` at construction. The app routes with
  * `withHashLocation`, so in-app navigation only ever rewrites the hash fragment and never the
  * pre-hash query — the flags therefore survive every navigation for free, with no reliance on
- * ActivatedRoute/queryParams. The values never change after construction.
+ * ActivatedRoute/queryParams. The values never change after construction. `widgetType` is the one
+ * value read from the hash, and describes the boot route only.
  */
 /** The pre-hash query parameter that turns on embed mode. */
 export const EMBED_QUERY_PARAM = 'embed';
+
+const WIDGET_ROUTE = /^#\/widget\/([^/;?]+)\/?(?:[;?].*)?$/;
+
+/**
+ * The widget type of the single-widget route (`#/widget/<type>`) in a location hash, or `null` for
+ * any other route, the widget settings panel (`#/widget-config/<type>`) included.
+ */
+export function parseWidgetRouteType(hash: string): string | null {
+  return WIDGET_ROUTE.exec(hash)?.[1] ?? null;
+}
 
 @Injectable({ providedIn: 'root' })
 export class EmbedModeService {
@@ -26,6 +37,11 @@ export class EmbedModeService {
   public readonly embed = this._embed.asReadonly();
   /** The URL-selected ephemeral profile name, or `null` when none was requested. */
   public readonly profile = this._profile.asReadonly();
+  /**
+   * The widget type when the app booted on the single-widget route, else `null`. Latched from the
+   * boot hash: a widget iframe loads one fixed URL, and the boot-time subscribe scope is chosen from it.
+   */
+  public readonly widgetType = signal(parseWidgetRouteType(window.location.hash)).asReadonly();
 
   constructor() {
     const params = new URLSearchParams(window.location.search);

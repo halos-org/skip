@@ -102,7 +102,8 @@ describe('AppNetworkInitService', () => {
 
     const mockEmbed = {
         embed: vi.fn().mockReturnValue(false),
-        profile: vi.fn().mockReturnValue(null as string | null)
+        profile: vi.fn().mockReturnValue(null as string | null),
+        widgetType: vi.fn().mockReturnValue(null as string | null)
     };
 
     beforeEach(() => {
@@ -125,6 +126,7 @@ describe('AppNetworkInitService', () => {
         mockConnection.serverVersion$.next(MIN_SIGNALK_SERVER_VERSION);
         mockEmbed.embed.mockClear().mockReturnValue(false);
         mockEmbed.profile.mockClear().mockReturnValue(null);
+        mockEmbed.widgetType.mockClear().mockReturnValue(null);
         mockAuth.loginStatusValue = null;
         mockAuth.refreshLoginStatus.mockReset().mockResolvedValue(null);
         mockSsoRedirect.attemptAutoRedirect.mockClear().mockReturnValue('redirected');
@@ -232,6 +234,48 @@ describe('AppNetworkInitService', () => {
             // so embed must fail open to all or an embedded AIS radar would go blank.
             storeConn({ remoteContextDemand: { default: false } });
             mockEmbed.embed.mockReturnValue(true);
+            await service.initNetworkServices();
+            expect(mockConnection.initializeConnection).toHaveBeenCalledWith(
+                { url: 'http://localhost', new: false }, true, true
+            );
+        });
+
+        // A widget iframe streams for one widget; the whole-server stream per iframe is what loaded
+        // the server's main thread (#725).
+        it('subscribes self for an embedded single widget that needs no remote contexts', async () => {
+            storeConn({ remoteContextDemand: { default: true } });
+            mockEmbed.embed.mockReturnValue(true);
+            mockEmbed.widgetType.mockReturnValue('widget-wind-steer');
+            await service.initNetworkServices();
+            expect(mockConnection.initializeConnection).toHaveBeenCalledWith(
+                { url: 'http://localhost', new: false }, true, false
+            );
+        });
+
+        it('subscribes all for an embedded single widget of a remote-context type', async () => {
+            storeConn({ remoteContextDemand: { default: false } });
+            mockEmbed.embed.mockReturnValue(true);
+            mockEmbed.widgetType.mockReturnValue('widget-ais-radar');
+            await service.initNetworkServices();
+            expect(mockConnection.initializeConnection).toHaveBeenCalledWith(
+                { url: 'http://localhost', new: false }, true, true
+            );
+        });
+
+        it('keeps subscribe=all for an embedded single widget under an ephemeral ?profile', async () => {
+            storeConn({ remoteContextDemand: { default: false } });
+            mockEmbed.embed.mockReturnValue(true);
+            mockEmbed.profile.mockReturnValue('guest');
+            mockEmbed.widgetType.mockReturnValue('widget-wind-steer');
+            await service.initNetworkServices();
+            expect(mockConnection.initializeConnection).toHaveBeenCalledWith(
+                { url: 'http://localhost', new: false }, true, true
+            );
+        });
+
+        it('ignores a widget route outside embed mode', async () => {
+            storeConn({ remoteContextDemand: { default: true } });
+            mockEmbed.widgetType.mockReturnValue('widget-wind-steer');
             await service.initNetworkServices();
             expect(mockConnection.initializeConnection).toHaveBeenCalledWith(
                 { url: 'http://localhost', new: false }, true, true
@@ -593,6 +637,24 @@ describe('AppNetworkInitService', () => {
 
             expect(mockConnection.initializeConnection).toHaveBeenCalledWith(expect.anything(), true, false);
             expect(mockConnection.setSubscribeAll).toHaveBeenCalledWith(true);
+        });
+
+        // A widget iframe renders one widget, not the published dashboards, so their demand does not
+        // describe it.
+        it('keeps the single-widget scope for an embedded widget instead of the dashboards demand', async () => {
+            storeAnonConn({ default: false });
+            mockEmbed.embed.mockReturnValue(true);
+            mockEmbed.widgetType.mockReturnValue('widget-wind-steer');
+            mockStorage.getConfig.mockResolvedValue({
+                app: { configVersion: 11 },
+                theme: null,
+                dashboards: [{ configuration: [{ input: { widgetProperties: { type: 'widget-ais-radar' } } }] }]
+            } as unknown as IConfig);
+
+            await service.initNetworkServices();
+
+            expect(mockConnection.initializeConnection).toHaveBeenCalledWith(expect.anything(), true, false);
+            expect(mockConnection.setSubscribeAll).not.toHaveBeenCalledWith(true);
         });
 
         it('narrows the subscribe scope when the published dashboard needs none', async () => {

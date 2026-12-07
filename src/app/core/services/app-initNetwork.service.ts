@@ -14,7 +14,7 @@ import { SsoRedirectService } from './sso-redirect.service';
 import { DefaultConnectionConfig } from '../../../default-config/config.blank.const';
 import { buildDefaultConfig } from '../../../default-config/config.default.factory';
 import { isValidConfigShape } from '../utils/config-shape.util';
-import { dashboardsRequireRemoteContexts } from '../utils/remote-context-demand.util';
+import { dashboardsRequireRemoteContexts, REMOTE_CONTEXT_WIDGET_TYPES } from '../utils/remote-context-demand.util';
 import { CONSOLE_MIGRATION_SINK, ConfigMigrationResult, migrateConfig, cannotWriteProfile } from '../utils/config-migration.util';
 import { cloneDeep } from 'lodash-es';
 import { compare } from 'compare-versions';
@@ -173,19 +173,23 @@ export class AppNetworkInitService implements OnDestroy {
         // Routing always serves the server's discovered API path from the app's own origin, so the
         // same-origin session cookie always applies (proxyEnabled is not user-configurable). Subscribe
         // scope is widget-demand-driven (#386): connect to all remote (AIS/DSC) contexts only when the
-        // ACTIVE profile's dashboards need them. remoteContextDemand is keyed by profile (demand is
-        // per-profile); the entry for this profile is the value computed on its last dashboard change.
-        // A missing entry — never computed, or a just-switched-to profile whose demand belongs to a
-        // sibling — fails open to `all` so AIS targets are never silently hidden. Demand isn't known
-        // until dashboards load post-auth, so a change takes effect on the next reload. An embed or an
-        // ephemeral ?profile session renders a slot this per-device map cannot describe, so fail open
-        // to `all` there rather than trust it.
+        // rendered widgets need them, since every delta of every context costs the server once per
+        // socket. Under-subscribing hides AIS targets, so unknown demand fails open to `all`.
+        // - A single-widget embed (`#/widget/<type>`, one iframe per placed widget) knows its demand
+        //   from the type; a saved per-instance config that references a remote context widens the
+        //   live stream later (SingleWidgetHostComponent).
+        // - Any other embed, and an ephemeral ?profile session, renders a slot the per-device demand
+        //   map cannot describe, so it gets `all`.
+        // - Otherwise the ACTIVE profile's entry in remoteContextDemand applies: the value computed
+        //   on its last dashboard change, so a change takes effect on the next reload. A missing entry
+        //   (never computed, or a just-switched-to profile) gets `all`.
+        const widgetScope = this.singleWidgetScope();
         const embedOrEphemeral = this.embedMode.embed() || this.embedMode.profile() !== null;
         const profileDemand = this.config.remoteContextDemand?.[this.config.sharedConfigName];
         await this.connection.initializeConnection(
           {url: this.config.signalKUrl, new: false},
           true,
-          embedOrEphemeral ? true : (profileDemand ?? true)
+          widgetScope ?? (embedOrEphemeral ? true : (profileDemand ?? true))
         );
         // Checked before the login refresh: SignalKDeltaService opens the WebSocket as soon as
         // isLoggedIn$ turns true, which would leave a live stream running behind the notice.
@@ -379,14 +383,27 @@ export class AppNetworkInitService implements OnDestroy {
     // this device's own profile (#386). An anonymous visitor renders someone else's configuration, so
     // that value describes the wrong dashboards: a device whose own profile needs no remote contexts
     // would leave a shared dashboard's AIS and DSC widgets empty for the life of the page, with no
-    // error anywhere. Recompute from what is actually being rendered — the socket is still closed.
-    this.connection.setSubscribeAll(dashboardsRequireRemoteContexts(initConfig.dashboards));
+    // error anywhere. Recompute from what is actually being rendered — the socket is still closed. A
+    // single-widget embed renders one widget, not these dashboards, so it keeps its own scope.
+    this.connection.setSubscribeAll(this.singleWidgetScope() ?? dashboardsRequireRemoteContexts(initConfig.dashboards));
     this.storage.bootstrapRemoteContext({
       sharedConfigName: ANONYMOUS_CONFIG_NAME,
       configFileVersion: REMOTE_CONFIG_FILE_VERSION,
       initConfig,
       readOnly: true
     });
+  }
+
+  /**
+   * The subscribe scope of a single-widget embed session (true for `all`), or `null` when this
+   * session is not one and the scope comes from dashboard demand.
+   */
+  private singleWidgetScope(): boolean | null {
+    const type = this.embedMode.widgetType();
+    if (!this.embedMode.embed() || this.embedMode.profile() !== null || type === null) {
+      return null;
+    }
+    return REMOTE_CONTEXT_WIDGET_TYPES.has(type);
   }
 
   /**
