@@ -115,15 +115,15 @@
 
 .ap-btn-engage {
   @include mat.button-overrides((
-    filled-container-color: var(--skip-port-color),
-    filled-label-text-color: var(--skip-on-port-color)
+    filled-container-color: var(--skip-port),
+    filled-label-text-color: var(--skip-on-port)
   ));
 }
 
 .ap-btn-disengage {
   @include mat.button-overrides((
-    filled-container-color: var(--skip-starboard-color),
-    filled-label-text-color: var(--skip-on-starboard-color)
+    filled-container-color: var(--skip-starboard),
+    filled-label-text-color: var(--skip-on-starboard)
   ));
 }
 

@@ -60,13 +60,13 @@
 
 
 .port-mark {
-  fill: var(--skip-port-color);
+  fill: var(--skip-port);
   stroke: var(--racer-halo);
   stroke-width: 1;
 }
 
 .stb-mark {
-  fill: var(--skip-starboard-color);
+  fill: var(--skip-starboard);
   stroke: var(--racer-halo);
   stroke-width: 1;
 }
@@ -195,11 +195,11 @@
   stroke: none;
 
   &.port {
-    fill: var(--skip-port-color);
+    fill: var(--skip-port);
   }
 
   &.stb {
-    fill: var(--skip-starboard-color);
+    fill: var(--skip-starboard);
   }
 
   // As with the controls: reachable and operable from the keyboard, but with no ring

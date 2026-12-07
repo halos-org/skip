@@ -23,11 +23,11 @@ svg {
 }
 
 .starboard  {
-  stroke: var(--skip-starboard-color);
+  stroke: var(--skip-starboard);
 }
 
 .port {
-  stroke: var(--skip-port-color);
+  stroke: var(--skip-port);
 }
 
 .heading-background {
@@ -107,11 +107,11 @@ svg {
 }
 
 .wind-trace-port {
-  fill: var(--skip-port-color);
+  fill: var(--skip-port);
 }
 
 .wind-trace-stbd {
-  fill: var(--skip-starboard-color);
+  fill: var(--skip-starboard);
 }
 
 @keyframes wind-trace-fade {
@@ -160,11 +160,11 @@ svg {
 }
 
 .rudder-stbd {
-  stroke: var(--skip-starboard-color);
+  stroke: var(--skip-starboard);
 }
 
 .rudder-port {
-  stroke: var(--skip-port-color);
+  stroke: var(--skip-port);
 }
 
 // Polar overlay. Widths are viewBox units sized for the smallest tile (~215 px, 1 px ≈ 4.65 units):

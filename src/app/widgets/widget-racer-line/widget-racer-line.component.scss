@@ -147,16 +147,16 @@ $label-length-width: 11cqw;
 .port-button {
   flex: 1 1 auto;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-port-color),
-    filled-label-text-color: var(--skip-on-port-color)
+    filled-container-color: var(--skip-port),
+    filled-label-text-color: var(--skip-on-port)
   ));
 }
 
 .starboard-button {
   flex: 1 1 auto;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-starboard-color),
-    filled-label-text-color: var(--skip-on-starboard-color)
+    filled-container-color: var(--skip-starboard),
+    filled-label-text-color: var(--skip-on-starboard)
   ));
 }
 
@@ -184,11 +184,11 @@ $label-length-width: 11cqw;
 
 // Also colours the two flags inside the length readout, which name the end each one marks.
 .pin {
-  color: var(--skip-port-color);
+  color: var(--skip-port);
 }
 
 .boat {
-  color: var(--skip-starboard-color);
+  color: var(--skip-starboard);
 }
 
 .widgetOverlay {

@@ -22,11 +22,11 @@ svg {
 }
 
 .starboard  {
-  stroke: var(--skip-starboard-color);
+  stroke: var(--skip-starboard);
 }
 
 .port {
-  stroke: var(--skip-port-color);
+  stroke: var(--skip-port);
 }
 
 .heading-box {
@@ -142,12 +142,12 @@ svg {
 }
 
 .portLayline {
-  stroke:  var(--skip-port-color);
+  stroke:  var(--skip-port);
   stroke-width: 5;
 }
 
 .stbdLayline {
-  stroke:  var(--skip-starboard-color);
+  stroke:  var(--skip-starboard);
   stroke-width: 5;
 }
 
@@ -163,11 +163,11 @@ svg {
 }
 
 .wind-sector-port {
-  fill: var(--skip-port-color);
+  fill: var(--skip-port);
 }
 
 .wind-sector-stbd {
-  fill: var(--skip-starboard-color);
+  fill: var(--skip-starboard);
 }
 
 .drift-arrow {

@@ -16,11 +16,11 @@ svg {
 }
 
 .starboard  {
-  stroke: var(--skip-starboard-color);
+  stroke: var(--skip-starboard);
 }
 
 .port {
-  stroke: var(--skip-port-color);
+  stroke: var(--skip-port);
 }
 
 .contrast-text {
@@ -56,11 +56,11 @@ svg {
 }
 
 .rudderPort {
-  fill: var(--skip-port-color);
+  fill: var(--skip-port);
 }
 
 .rudderStarboard  {
-  fill: var(--skip-starboard-color);
+  fill: var(--skip-starboard);
 }
 
 .boxes {
