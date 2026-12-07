@@ -176,6 +176,20 @@ export class SignalKDeltaService implements OnDestroy {
   }
 
   /**
+   * Widens the stream to every context when it is narrower. The scope is part of the socket URL, so
+   * an open socket is reopened through the state machine; a closed one picks the scope up on its next
+   * connect. Never narrows: a session that learns of a remote-context consumer keeps it until reload.
+   */
+  public widenToAllContexts(): void {
+    if (this.SubscriptionType === 'all') return;
+    this.server.setSubscribeAll(true);
+    if (this.socketWS$) {
+      console.log('[Delta Service] Widening the stream to every context: reconnecting...');
+      this.connectionStateMachine.startWebSocketConnection();
+    }
+  }
+
+  /**
    * Retry WebSocket connection without changing ConnectionStateMachine state
    */
   private retryWebSocketConnection(): void {

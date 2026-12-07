@@ -16,6 +16,10 @@ class AuthStub {
 class ConnStub {
   serverServiceEndpoint$ = new BehaviorSubject<{ state: EndpointStatus; WsServiceUrl?: string; subscribeAll?: boolean }>({ state: EndpointStatus.Disconnected });
   setServerInfo(): void { /* noop */ }
+  // Mirrors the real service: the new scope is re-emitted on the endpoint the delta service follows.
+  setSubscribeAll = vi.fn((subscribeAll: boolean) => {
+    this.serverServiceEndpoint$.next({ ...this.serverServiceEndpoint$.getValue(), subscribeAll });
+  });
 }
 
 class CsmStub {
@@ -154,6 +158,43 @@ describe('SignalKDeltaService', () => {
 
       auth.isLoggedIn$.next(true);
 
+      expect(csm.startWebSocketConnection).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('widening the subscription to every context', () => {
+    it('re-scopes and reconnects an open self-scoped socket once', () => {
+      const { service, conn, csm } = setupWithEndpoint();
+      service.connectWS('test');
+      csm.startWebSocketConnection.mockClear();
+
+      service.widenToAllContexts();
+      service.widenToAllContexts();
+
+      expect(conn.setSubscribeAll).toHaveBeenCalledExactlyOnceWith(true);
+      expect(csm.startWebSocketConnection).toHaveBeenCalledTimes(1);
+      expect((service as unknown as DeltaInternals).buildWebSocketUrl()).toContain('subscribe=all');
+    });
+
+    it('does nothing when the stream already covers every context', () => {
+      const { service, conn, csm } = setup();
+      conn.serverServiceEndpoint$.next({ state: EndpointStatus.Connected, WsServiceUrl: WS_URL, subscribeAll: true });
+      service.connectWS('test');
+      csm.startWebSocketConnection.mockClear();
+
+      service.widenToAllContexts();
+
+      expect(conn.setSubscribeAll).not.toHaveBeenCalled();
+      expect(csm.startWebSocketConnection).not.toHaveBeenCalled();
+    });
+
+    it('only re-scopes when no socket is open, leaving the next connect to pick it up', () => {
+      const { service, conn, csm } = setupWithEndpoint();
+      csm.startWebSocketConnection.mockClear();
+
+      service.widenToAllContexts();
+
+      expect(conn.setSubscribeAll).toHaveBeenCalledExactlyOnceWith(true);
       expect(csm.startWebSocketConnection).not.toHaveBeenCalled();
     });
   });
@@ -339,6 +380,19 @@ describe('SignalKDeltaService', () => {
       expect(csm.currentState).toBe(ConnectionState.Connected);
       vi.advanceTimersByTime(RETRY_DELAY_MS * 10);
       expect(FakeWebSocket.instances).toHaveLength(2);
+    });
+
+    it('widening replaces the open self socket with one subscribed to every context', () => {
+      const { service, csm } = setupConnected();
+      expect(FakeWebSocket.instances[0].url).toContain('subscribe=self');
+
+      service.widenToAllContexts();
+
+      expect(FakeWebSocket.instances).toHaveLength(2);
+      expect(FakeWebSocket.instances[0].closeRequested).toBe(true);
+      expect(FakeWebSocket.instances[1].url).toContain('subscribe=all');
+      FakeWebSocket.instances[1].serverOpen();
+      expect(csm.currentState).toBe(ConnectionState.Connected);
     });
 
     it('does not open a second socket when the app resumes while the retry is pending', () => {

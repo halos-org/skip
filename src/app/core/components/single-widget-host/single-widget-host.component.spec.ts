@@ -1,10 +1,12 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActivatedRoute, Route, convertToParamMap } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import { SingleWidgetHostComponent, applySavedConfig } from './single-widget-host.component';
+import { SingleWidgetHostComponent, applySavedConfig, widenForSavedConfig } from './single-widget-host.component';
 import { WidgetService } from '../../services/widget.service';
 import { PluginConfigClientService } from '../../services/plugin-config-client.service';
+import { SignalKDeltaService } from '../../services/signalk-delta.service';
 import { WidgetHostBridge } from './widget-host-bridge';
 import { embedRequiredGuard } from '../../guards/embed-required-route.guard';
 import { routes } from '../../../app.routes';
@@ -33,16 +35,21 @@ describe('SingleWidgetHostComponent', () => {
   // Only these selectors are "registered" for the class-logic tests; getWidgetName mirrors
   // WidgetService's undefined-for-unknown contract, which the component uses as its existence check.
   const KNOWN = new Set([MANIFEST_WIDGET_TYPE]);
-  // config() returns null so the reconfigure effect is a no-op in these tests.
-  const bridge = { enable: vi.fn(), disable: vi.fn(), config: () => null };
+  // config is null so the reconfigure effect is a no-op unless a test sets it.
+  const config = signal<IWidgetSvcConfig | null>(null);
+  const bridge = { enable: vi.fn(), disable: vi.fn(), config };
+  const delta = { widenToAllContexts: vi.fn() };
 
   function configure(type: string) {
     bridge.enable.mockClear();
     bridge.disable.mockClear();
+    delta.widenToAllContexts.mockClear();
+    config.set(null);
     TestBed.configureTestingModule({
       imports: [SingleWidgetHostComponent],
       providers: [
         { provide: ActivatedRoute, useValue: makeRoute(type) },
+        { provide: SignalKDeltaService, useValue: delta },
         { provide: WidgetService, useValue: { getWidgetName: (sel: string) => (KNOWN.has(sel) ? 'Wind Steer' : undefined) } }
       ]
     });
@@ -106,6 +113,20 @@ describe('SingleWidgetHostComponent', () => {
     expect(bridge.enable).not.toHaveBeenCalled();
   });
 
+  // Rendered with the unknown-type fallback so the heavy Host2 graph stays out; the effect wiring
+  // does not depend on the type.
+  it('widens the stream when the delivered saved config references a remote context', () => {
+    configure('widget-does-not-exist');
+    const fixture = TestBed.createComponent(SingleWidgetHostComponent);
+    fixture.detectChanges();
+    expect(delta.widenToAllContexts).not.toHaveBeenCalled();
+
+    config.set({ paths: { p: { path: 'vessels.urn:mrn:imo:mmsi:111.navigation.position' } } } as unknown as IWidgetSvcConfig);
+    fixture.detectChanges();
+
+    expect(delta.widenToAllContexts).toHaveBeenCalledTimes(1);
+  });
+
   // Binds the two ends of the cross-file string contract so a rename fails CI instead of shipping an
   // "Unknown widget" tile inside Freeboard-SK (the feature's silent-break mode).
   it('targets a widget type that is a real registered WidgetService selector', () => {
@@ -144,5 +165,28 @@ describe('applySavedConfig', () => {
     applySavedConfig(null, host);
     applySavedConfig({} as IWidgetSvcConfig, undefined);
     expect(host.reconfigure).not.toHaveBeenCalled();
+  });
+});
+
+describe('widenForSavedConfig', () => {
+  const remote = { paths: { p: { path: 'vessels.urn:mrn:imo:mmsi:111.navigation.position' } } } as unknown as IWidgetSvcConfig;
+  const selfOnly = { paths: { p: { path: 'self.environment.wind.angleApparent' } } } as unknown as IWidgetSvcConfig;
+
+  it('widens when the saved config references a remote context', () => {
+    const delta = { widenToAllContexts: vi.fn() };
+    widenForSavedConfig(remote, delta);
+    expect(delta.widenToAllContexts).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not widen for a config with only self paths', () => {
+    const delta = { widenToAllContexts: vi.fn() };
+    widenForSavedConfig(selfOnly, delta);
+    expect(delta.widenToAllContexts).not.toHaveBeenCalled();
+  });
+
+  it('does nothing without a saved config', () => {
+    const delta = { widenToAllContexts: vi.fn() };
+    widenForSavedConfig(null, delta);
+    expect(delta.widenToAllContexts).not.toHaveBeenCalled();
   });
 });
