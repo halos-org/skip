@@ -246,10 +246,10 @@
 
 .video-setup__test {
   &.video-setup__test--ok {
-    color: var(--skip-zone-nominal-color, #43a047);
+    color: var(--skip-zone-nominal, #43a047);
   }
   &.video-setup__test--bad {
-    color: var(--skip-zone-alarm-color, #e53935);
+    color: var(--skip-zone-alarm, #e53935);
   }
 }
 

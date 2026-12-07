@@ -615,9 +615,9 @@ export class WidgetChargerComponent implements AfterViewInit {
         const strokeColor = this.isShapeMode(mode, 'sustain') || isPowerSupply
           ? 'none'
           : this.isShapeMode(mode, 'equalization')
-            ? 'var(--skip-zone-alert-color)'
+            ? 'var(--skip-zone-alert)'
             : this.isShapeMode(mode, 'overload')
-              ? 'var(--skip-zone-alarm-color)'
+              ? 'var(--skip-zone-alarm)'
               : snapshot.widgetColors.color;
 
         const shapeGroup = select(nodes[_index]);

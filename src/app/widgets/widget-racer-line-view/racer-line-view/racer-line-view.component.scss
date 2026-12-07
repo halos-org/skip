@@ -86,7 +86,7 @@
 // Over the line with the countdown still running: the one state worth interrupting for.
 // Alarm red rather than the port colour, which belongs to the pin at one end of it.
 .start-line.ocs {
-  stroke: var(--skip-zone-alarm-color);
+  stroke: var(--skip-zone-alarm);
 }
 
 // A start made from behind the line, held until the timer is reset. Plain green, not the

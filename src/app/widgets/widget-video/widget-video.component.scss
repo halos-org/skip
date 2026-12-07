@@ -191,10 +191,10 @@
 
 // Severity cue: a colored left edge so an error reads differently from a confirmation.
 .video-widget__toast--error {
-  border-left: 4px solid var(--skip-zone-alarm-color, #e53935);
+  border-left: 4px solid var(--skip-zone-alarm, #e53935);
 }
 .video-widget__toast--success {
-  border-left: 4px solid var(--skip-zone-nominal-color, #43a047);
+  border-left: 4px solid var(--skip-zone-nominal, #43a047);
 }
 
 .video-widget__retry {

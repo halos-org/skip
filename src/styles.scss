@@ -154,7 +154,7 @@ body.light-theme {
 }
 
 .ng-invalid:not(form) {
-  border-left: 5px solid var(--skip-zone-alarm-color);
+  border-left: 5px solid var(--skip-zone-alarm);
 }
 .ng-valid[required], .ng-valid.required  {
   border-left: 5px solid var(--skip-palette-green);

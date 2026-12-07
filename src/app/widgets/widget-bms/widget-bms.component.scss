@@ -51,18 +51,18 @@
 }
 
 .bms-flow-line {
-  stroke: var(--skip-zone-nominal-color);
+  stroke: var(--skip-zone-nominal);
   stroke-width: 3px;
   stroke-dasharray: 6 6;
   animation: flow-dash 2s linear infinite;
 }
 
 .bms-flow-line--out {
-  stroke: var(--skip-zone-warn-color);
+  stroke: var(--skip-zone-warn);
 }
 
 .bms-flow-line--in {
-  stroke: var(--skip-zone-nominal-color);
+  stroke: var(--skip-zone-nominal);
 }
 
 .bms-flow-line--neutral {
