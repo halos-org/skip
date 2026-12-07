@@ -263,7 +263,6 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
         theme,
         ignoreZones
       );
-      const mode = this.valueOrDash(solar.controllerMode);
       const relaySectionVisible = this.isRelayActive(solar.load);
       const relaySectionText = relaySectionVisible
         ? `${this.formatRelayState(solar.load)}\u00A0\u00A0\u00A0\u00A04.5A${this.formatCurrent(solar.loadCurrent)}`.trim()
@@ -290,7 +289,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
         yieldTodayText,
         yieldYesterdayText,
         chargerSectionCurrent: `${this.formatCurrent(solar.current)}`,
-        chargerMode: `${mode.charAt(0).toUpperCase() + mode.slice(1)} mode`,
+        chargerMode: this.formatChargerMode(solar),
         chargerSectionMetadata: `${solar.voltage != null ? this.formatVoltage(solar.voltage) : ''}\u00A0\u00A0\u00A0\u00A0${solar.temperature != null ? this.formatTemperature(solar.temperature, solar.temperaturePath) : ''}`.trim(),
         relaySectionVisible,
         relaySectionText,
@@ -944,10 +943,18 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
     return `${value}`;
   }
 
-  private valueOrDash(value: string | null | undefined): string {
-    if (value === null) return '--';
-    if (value === undefined) return '';
-    return value;
+  /**
+   * Text of the charger mode line. Prefers controllerMode (off/idle/direct/PWM/MPPT)
+   * and falls back to chargingMode (bulk/float/...), which is the only one some
+   * sources publish (e.g. Victron chargers over BLE). With neither path the line
+   * stays empty rather than showing a bare " mode".
+   */
+  private formatChargerMode(solar: SolarChargerSnapshot): string {
+    const mode = [solar.controllerMode, solar.chargingMode]
+      .map(value => (typeof value === 'string' ? value.trim() : ''))
+      .find(value => value.length > 0);
+    if (!mode) return '';
+    return `${mode.charAt(0).toUpperCase() + mode.slice(1)} mode`;
   }
 
   private formatVoltage(value: number | null | undefined): string {

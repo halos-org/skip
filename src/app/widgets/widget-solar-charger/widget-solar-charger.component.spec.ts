@@ -751,4 +751,52 @@ describe('WidgetSolarChargerComponent', () => {
       vi.useRealTimers();
     }
   });
+
+  describe('charger mode line', () => {
+    const renderModeText = (modeUpdates: ReturnType<typeof makeUpdate>[]): string => {
+      dataServiceMock.subscribePathTreeWithInitial.mockReturnValue({
+        initial: [
+          ...modeUpdates,
+          makeUpdate('self.electrical.solar.sc1.current', 0),
+          makeUpdate('self.electrical.solar.sc1.voltage', 13.1)
+        ],
+        live$: liveSubject.asObservable()
+      });
+
+      fixture = TestBed.createComponent(WidgetSolarChargerComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('id', 'w-solar-mode');
+      fixture.componentRef.setInput('type', 'widget-solar-charger');
+      fixture.componentRef.setInput('theme', themeMock);
+      fixture.detectChanges();
+
+      const testApi = component as unknown as {
+        buildRenderSnapshot: () => unknown;
+        render: (snapshot: unknown) => void;
+      };
+      testApi.render(testApi.buildRenderSnapshot());
+
+      const host = fixture.nativeElement as HTMLElement;
+      return host.querySelector('text.solar-charger')?.textContent ?? '';
+    };
+
+    it('shows controllerMode when the source publishes it', () => {
+      expect(renderModeText([
+        makeUpdate('self.electrical.solar.sc1.controllerMode', 'MPPT'),
+        makeUpdate('self.electrical.solar.sc1.chargingMode', 'float')
+      ])).toBe('MPPT mode');
+    });
+
+    it('falls back to chargingMode when controllerMode is not published', () => {
+      // Victron chargers over BLE (signalk-victron-ble) only publish chargingMode.
+      expect(renderModeText([
+        makeUpdate('self.electrical.solar.sc1.chargingMode', 'float')
+      ])).toBe('Float mode');
+    });
+
+    it('leaves the line empty instead of a bare "mode" when neither path is published', () => {
+      expect(renderModeText([])).toBe('');
+    });
+  });
+
 });
