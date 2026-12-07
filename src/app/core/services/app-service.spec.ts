@@ -8,6 +8,7 @@ import { States } from '../interfaces/signalk-interfaces';
 import { AppService } from './app-service';
 import { DataService, IPathUpdate } from './data.service';
 import { SettingsService } from './settings.service';
+import { COLOR_OPTION_TOKENS, PAGE_TOKEN_NAMES, PageThemeTokenMap, themeFromTokens } from '../utils/themeColors.utils';
 
 class SettingsServiceMock {
   public themeName = signal<string>('');
@@ -100,6 +101,22 @@ describe('AppService', () => {
       expect(colors).toHaveProperty('blue');
       expect(colors).toHaveProperty('zoneEmergency');
       expect(service.cssThemeColors).toBe(colors);
+    });
+
+    it('reads every non-accent token and derives the theme colour roles from them', () => {
+      // A distinct hex per token, so a value read from the wrong token is caught.
+      const tokenValue = (index: number) => `#${String(index).padStart('ffffff'.length, '0')}`;
+      PAGE_TOKEN_NAMES.forEach((name, index) => document.body.style.setProperty(name, tokenValue(index)));
+      const service = createService();
+      const tokens = service.themeTokens$.getValue();
+      expect(tokens).not.toBeNull();
+      expect(Object.keys(tokens ?? {}).sort()).toEqual([...PAGE_TOKEN_NAMES].sort());
+      PAGE_TOKEN_NAMES.forEach((name, index) => expect(tokens?.[name]).toBe(tokenValue(index)));
+      expect(service.cssThemeColors).toEqual(themeFromTokens(tokens as PageThemeTokenMap));
+    });
+
+    it('exposes the eight configurable theme colors, each one a colour option of the shared table', () => {
+      expect(createService().configurableThemeColors.map(c => c.value).sort()).toEqual(Object.keys(COLOR_OPTION_TOKENS).sort());
     });
 
     it('exposes the eight configurable theme colors', () => {

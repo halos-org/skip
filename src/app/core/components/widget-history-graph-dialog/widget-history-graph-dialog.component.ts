@@ -21,7 +21,8 @@ import {
   transformDualAxisMetricValue
 } from '../../contracts/electrical-history-graph.contract';
 import { HistoryToGraphMapperService } from '../../services/history-to-graph-mapper.service';
-import { AppService, ITheme } from '../../services/app-service';
+import { AppService } from '../../services/app-service';
+import { colorOptionTokens, getColors } from '../../utils/themeColors.utils';
 import { UnitsService } from '../../services/units.service';
 import { HistoryApiClientService } from '../../services/history-api-client.service';
 import { MatIconModule } from '@angular/material/icon';
@@ -298,7 +299,7 @@ export class WidgetHistoryGraphDialogComponent implements OnInit, AfterViewInit,
     if (!theme) return [];
 
     const configColorKey = this.data.widget?.config?.color || 'blue';
-    const preferredColor = this.resolveThemeColor(configColorKey);
+    const preferredColor = colorOptionTokens(configColorKey) ? getColors(configColorKey, theme).color : configColorKey;
     let palette = [
       theme.green,
       theme.orange,
@@ -318,13 +319,6 @@ export class WidgetHistoryGraphDialogComponent implements OnInit, AfterViewInit,
     }
 
     return palette;
-  }
-
-  private resolveThemeColor(colorKey: string): string {
-    const theme = this.theme();
-    if (!theme) return colorKey;
-    const themeColor = theme[colorKey as keyof ITheme];
-    return typeof themeColor === 'string' && themeColor.length > 0 ? themeColor : colorKey;
   }
 
   private isDualAxisDashedSeries(descriptor: IDualAxisSeriesDescriptor | null): boolean {
