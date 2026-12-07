@@ -1,0 +1,127 @@
+// Skip's role-named colour tokens. src/app/core/constants/theme-tokens.const.ts lists the same
+// names with their tier; its spec compiles this file and fails when the two drift apart.
+
+@use 'sass:map';
+
+// Token name (without the --skip- prefix) to the theme-map key that holds its value.
+$_theme-tokens: (
+  background: background,
+  surface: widget-card-background-color,
+  outline: widget-card-border-color,
+  on-surface: contrast,
+  on-surface-dim: contrast-dim,
+  on-surface-dimmer: contrast-dimmer,
+
+  palette-blue: blue,
+  palette-blue-dim: blue-dim,
+  palette-blue-dimmer: blue-dimmer,
+  on-palette-blue: on-blue,
+  on-palette-blue-dim: on-blue-dim,
+  palette-green: green,
+  palette-green-dim: green-dim,
+  palette-green-dimmer: green-dimmer,
+  on-palette-green: on-green,
+  palette-orange: orange,
+  palette-orange-dim: orange-dim,
+  palette-orange-dimmer: orange-dimmer,
+  on-palette-orange: on-orange,
+  palette-yellow: yellow,
+  palette-yellow-dim: yellow-dim,
+  palette-yellow-dimmer: yellow-dimmer,
+  on-palette-yellow: on-yellow,
+  palette-purple: purple,
+  palette-purple-dim: purple-dim,
+  palette-purple-dimmer: purple-dimmer,
+  on-palette-purple: on-purple,
+  palette-pink: pink,
+  palette-pink-dim: pink-dim,
+  palette-pink-dimmer: pink-dimmer,
+  on-palette-pink: on-pink,
+  palette-grey: grey,
+  palette-grey-dim: grey-dim,
+  palette-grey-dimmer: grey-dimmer,
+  on-palette-grey: on-grey,
+
+  zone-nominal: zone-nominal,
+  on-zone-nominal: on-zone-nominal,
+  zone-alert: zone-alert,
+  on-zone-alert: on-zone-alert,
+  zone-warn: zone-warn,
+  on-zone-warn: on-zone-warn,
+  zone-alarm: zone-alarm,
+  on-zone-alarm: on-zone-alarm,
+  zone-emergency: zone-emergency,
+  on-zone-emergency: on-zone-emergency,
+
+  port: port,
+  on-port: on-port,
+  starboard: starboard,
+  on-starboard: on-starboard,
+);
+
+// Tokens whose value is another token. Outside a widget the accent is the surface ink; a widget
+// host overrides these on the widget element.
+$_token-references: (
+  accent: on-surface,
+  accent-dim: on-surface-dim,
+  accent-dimmer: on-surface-dimmer,
+  on-accent: surface,
+);
+
+// Old colour names, kept until the widgets move to the tokens above.
+$_legacy-names: (
+  widget-card-background-color: surface,
+  widget-card-border-color: outline,
+  contrast-color: on-surface,
+  contrast-dim-color: on-surface-dim,
+  contrast-dimmer-color: on-surface-dimmer,
+  blue-color: palette-blue,
+  blue-dim-color: palette-blue-dim,
+  blue-dimmer-color: palette-blue-dimmer,
+  on-blue-color: on-palette-blue,
+  on-blue-dim-color: on-palette-blue-dim,
+  green-color: palette-green,
+  green-dim-color: palette-green-dim,
+  green-dimmer-color: palette-green-dimmer,
+  purple-color: palette-purple,
+  purple-dim-color: palette-purple-dim,
+  purple-dimmer-color: palette-purple-dimmer,
+  yellow-color: palette-yellow,
+  yellow-dim-color: palette-yellow-dim,
+  yellow-dimmer-color: palette-yellow-dimmer,
+  pink-color: palette-pink,
+  pink-dim-color: palette-pink-dim,
+  pink-dimmer-color: palette-pink-dimmer,
+  orange-color: palette-orange,
+  orange-dim-color: palette-orange-dim,
+  orange-dimmer-color: palette-orange-dimmer,
+  on-orange-color: on-palette-orange,
+  grey-color: palette-grey,
+  grey-dim-color: palette-grey-dim,
+  grey-dimmer-color: palette-grey-dimmer,
+  on-grey-color: on-palette-grey,
+  port-color: port,
+  on-port-color: on-port,
+  starboard-color: starboard,
+  on-starboard-color: on-starboard,
+  zone-nominal-color: zone-nominal,
+  zone-alert-color: zone-alert,
+  zone-warn-color: zone-warn,
+  zone-alarm-color: zone-alarm,
+  zone-emergency-color: zone-emergency,
+);
+
+// Every theme block includes this, references included: a var() resolves on the element that
+// declares it, so one declared only in :root would carry the dark value into the other themes.
+@mixin emit($theme) {
+  @each $token, $key in $_theme-tokens {
+    @if not map.has-key($theme, $key) {
+      // Without this the declaration compiles empty and the token silently inherits the dark value.
+      @error 'Theme map has no "#{$key}" entry for --skip-#{$token}.';
+    }
+    --skip-#{$token}: #{map.get($theme, $key)};
+  }
+  @each $token, $target in map.merge($_token-references, $_legacy-names) {
+    --skip-#{$token}: var(--skip-#{$target});
+  }
+}
