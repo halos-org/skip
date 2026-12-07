@@ -257,3 +257,26 @@ describe('retired colour names', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('theme token reference', () => {
+  const DOC = join('docs', 'theme-tokens.md');
+  // A token's own table row: | `--skip-name` | tier | …
+  const TOKEN_ROW = /^\|\s*`(--skip-[\w-]+)`\s*\|\s*(stable|provisional)\s*\|/gm;
+
+  let doc = '';
+  beforeAll(() => {
+    doc = readFileSync(DOC, 'utf8');
+  });
+
+  it('documents every token once, under its tier', () => {
+    const rows = [...doc.matchAll(TOKEN_ROW)].map(([, name, tier]) => `${name} ${tier}`);
+    const expected = THEME_TOKENS.map(token => `${token.name} ${token.tier}`);
+    expect([...rows].sort()).toEqual([...expected].sort());
+  });
+
+  it('names no --skip-* property outside the token list', () => {
+    const known = new Set(tokenNames);
+    const named = new Set([...doc.matchAll(/--skip-[\w-]+/g)].map(match => match[0]));
+    expect([...named].filter(name => !known.has(name))).toEqual([]);
+  });
+});

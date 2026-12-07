@@ -312,6 +312,7 @@ Run `npm run ci` before you push. It is the same gate the pull request checks ap
 
 - **[CLAUDE.md](./CLAUDE.md)** is the authoritative repo guide: architecture, commands, the testing model, Skip's policy contracts, and the gotchas that cost real time. **Start there.**
 - Widgets are scaffolded with `npm run generate:widget`; `tools/schematics/create-host2-widget/schema.json` lists its options, and CLAUDE.md documents the Host2 runtime and stream patterns the scaffold produces.
+- **[Theme tokens](docs/theme-tokens.md)** lists the `--skip-*` colour tokens widgets style themselves with, their tiers, contrast guarantees and versioning.
 - Skip targets modern Angular: signals, standalone components, the new control flow, and no `any`.
 
 Skip is open-source under the MIT license, built by the community and 100% free. Contribute to the project on [GitHub](https://github.com/halos-org/skip)!
