@@ -34,13 +34,13 @@ svg {
 }
 
 .awa-text {
-  fill: var(--skip-orange-color);
-  stroke: var(--skip-orange-color);
+  fill: var(--skip-palette-orange);
+  stroke: var(--skip-palette-orange);
 }
 
 .awa-text-dim {
-  fill: var(--skip-orange-dim-color);
-  stroke: var(--skip-orange-dim-color);
+  fill: var(--skip-palette-orange-dim);
+  stroke: var(--skip-palette-orange-dim);
 }
 
 .card-color {
@@ -48,7 +48,7 @@ svg {
 }
 
 .fixed-dial-background {
-  fill: var(--skip-grey-color);
+  fill: var(--skip-palette-grey);
 }
 
 .rotating-dial-Backplate {
@@ -64,6 +64,6 @@ svg {
 }
 
 .boxes {
-  stroke: var(--skip-grey-color);
-  fill: var(--skip-grey-color);
+  stroke: var(--skip-palette-grey);
+  fill: var(--skip-palette-grey);
 }

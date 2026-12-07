@@ -14,7 +14,7 @@ svg {
 
 .fixed-dial-background {
   fill: none;
-  stroke: var(--skip-grey-color);
+  stroke: var(--skip-palette-grey);
 }
 
 .rotating-dial-Backplate {
@@ -30,12 +30,12 @@ svg {
 }
 
 .heading-box {
-  stroke: var(--skip-grey-color);
+  stroke: var(--skip-palette-grey);
   fill: var(--skip-surface);
 }
 
 .boat {
-  stop-color: var(--skip-grey-color) !important;
+  stop-color: var(--skip-palette-grey) !important;
 }
 
 .contrast-text {
@@ -51,7 +51,7 @@ svg {
 }
 
 .tack-box {
-  stroke: var(--skip-yellow-dim-color);
+  stroke: var(--skip-palette-yellow-dim);
   fill: var(--skip-surface);
   stroke-width: 5;
 }
@@ -79,7 +79,7 @@ svg {
 }
 
 .waypoint-box {
-  stroke: var(--skip-orange-dim-color);
+  stroke: var(--skip-palette-orange-dim);
   fill: var(--skip-surface);
   stroke-width: 5;
 }
@@ -118,27 +118,27 @@ svg {
 }
 
 .true-wind {
-    fill: var(--skip-blue-color);
+    fill: var(--skip-palette-blue);
 }
 
 .app-wind-label {
-    fill: var(--skip-orange-dim-color);
+    fill: var(--skip-palette-orange-dim);
 }
 
 .tack-angle {
-  fill: var(--skip-yellow-color);
+  fill: var(--skip-palette-yellow);
   stroke-width: 15;
   stroke-linecap: square;
 }
 
 .next-waypoint {
-  stroke: var(--skip-orange-color);
+  stroke: var(--skip-palette-orange);
   stroke-width:20;
   fill: none;
 }
 
 .next-waypoint-bar {
-  stroke: var(--skip-grey-color);
+  stroke: var(--skip-palette-grey);
 }
 
 .portLayline {
@@ -157,9 +157,9 @@ svg {
 }
 
 .speed-line {
-  stroke: var(--skip-blue-color);
+  stroke: var(--skip-palette-blue);
   stroke-width: 10;
-  fill: var(--skip-blue-color);
+  fill: var(--skip-palette-blue);
 }
 
 .wind-sector-port {
@@ -171,7 +171,7 @@ svg {
 }
 
 .drift-arrow {
-  stop-color: var(--skip-blue-color);
+  stop-color: var(--skip-palette-blue);
   stroke: var(--skip-surface);
   stroke-width: 3;
 }

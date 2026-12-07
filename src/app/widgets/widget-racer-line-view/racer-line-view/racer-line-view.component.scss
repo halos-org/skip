@@ -14,7 +14,7 @@
   // The along-the-line leg. Purple against the pink of the leg across to the line:
   // neighbouring hues, so the two still read as one measurement in two parts, but far
   // enough apart in tone that a glance pairs each label with its own rule.
-  --racer-zone-leg: var(--skip-purple-color);
+  --racer-zone-leg: var(--skip-palette-purple);
 }
 
 // The drawing takes the whole component; the host widget floats its own controls over
@@ -75,7 +75,7 @@
 // plainly not a mark on the water.
 .port-mark.undefined,
 .stb-mark.undefined {
-  fill: var(--skip-grey-color);
+  fill: var(--skip-palette-grey);
   fill-opacity: 0.5;
 }
 
@@ -92,7 +92,7 @@
 // A start made from behind the line, held until the timer is reset. Plain green, not the
 // starboard colour - that marks the committee-boat end.
 .start-line.started {
-  stroke: var(--skip-green-color);
+  stroke: var(--skip-palette-green);
 }
 
 .line-label.undefined {
@@ -101,7 +101,7 @@
 }
 
 .projection {
-  stroke: var(--skip-blue-color);
+  stroke: var(--skip-palette-blue);
   stroke-linecap: round;
 }
 
@@ -124,13 +124,13 @@
 // rather than as a course to steer.
 .dimension {
   line {
-    stroke: var(--skip-pink-color);
+    stroke: var(--skip-palette-pink);
     stroke-width: 1.5;
     stroke-opacity: 0.9;
   }
 
   text {
-    fill: var(--skip-pink-color);
+    fill: var(--skip-palette-pink);
     // Size comes from LEG_FONT on the element - a font-size here would override it,
     // CSS beating a presentation attribute.
     font-weight: bold;
@@ -155,7 +155,7 @@
 }
 
 .dimension-ticks {
-  stroke: var(--skip-pink-color);
+  stroke: var(--skip-palette-pink);
   stroke-width: 1.5;
   fill: none;
 }
@@ -163,16 +163,16 @@
 // Where the boat reaches at the gun along those legs.
 .gun-mark circle {
   fill: var(--racer-halo);
-  stroke: var(--skip-pink-color);
+  stroke: var(--skip-palette-pink);
   stroke-width: 2.5;
 }
 
 .boat {
   // One hull outline, filled: the vessel at true scale and nothing added to it.
-  fill: var(--skip-blue-color);
+  fill: var(--skip-palette-blue);
 
   &.ocs {
-    fill: var(--skip-orange-color);
+    fill: var(--skip-palette-orange);
   }
 }
 
@@ -216,33 +216,33 @@
   cursor: pointer;
 
   rect {
-    fill: var(--skip-grey-color);
+    fill: var(--skip-palette-grey);
   }
 
   &.accent rect {
-    fill: var(--skip-blue-color);
+    fill: var(--skip-palette-blue);
   }
 
   text {
-    fill: var(--skip-on-grey-color);
+    fill: var(--skip-on-palette-grey);
     font-weight: bold;
     text-anchor: middle;
   }
 
   &.accent text {
-    fill: var(--skip-on-blue-color);
+    fill: var(--skip-on-palette-blue);
   }
 
   .control-glyph {
     fill: none;
-    stroke: var(--skip-on-grey-color);
+    stroke: var(--skip-on-palette-grey);
     stroke-width: 2.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   &.accent .control-glyph {
-    fill: var(--skip-on-blue-color);
+    fill: var(--skip-on-palette-blue);
     stroke: none;
   }
 
@@ -287,7 +287,7 @@
 
 // The one the adjust buttons are pointed at.
 .vmg-value.selected text {
-  fill: var(--skip-orange-color);
+  fill: var(--skip-palette-orange);
 }
 
 // The four-way arrow the values are arranged around: it is what says which value is

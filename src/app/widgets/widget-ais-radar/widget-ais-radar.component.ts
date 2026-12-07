@@ -847,7 +847,7 @@ export class WidgetAisRadarComponent implements AfterViewInit, OnDestroy {
         const vectorLength = Math.max(0, (distanceNm / rangeNm) * radius - tipOffset);
         if (vectorLength > 0) {
           const end = this.offsetPoint(tip.x, tip.y, motionAngle, vectorLength);
-          ownShipMotionData.push({ id: 'ownship', x1: tip.x, y1: tip.y, x2: end.x, y2: end.y, className: 'ownship-vector', stroke: 'var(--skip-orange-color)' });
+          ownShipMotionData.push({ id: 'ownship', x1: tip.x, y1: tip.y, x2: end.x, y2: end.y, className: 'ownship-vector', stroke: 'var(--skip-palette-orange)' });
         }
       }
     }

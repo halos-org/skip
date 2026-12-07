@@ -121,8 +121,8 @@ $label-length-width: 11cqw;
   flex: none;
   width: 18%;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-blue-color),
-    filled-label-text-color: var(--skip-on-blue-color)
+    filled-container-color: var(--skip-palette-blue),
+    filled-label-text-color: var(--skip-on-palette-blue)
   ));
 }
 
@@ -130,8 +130,8 @@ $label-length-width: 11cqw;
   flex: none;
   width: 58%;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-grey-color),
-    filled-label-text-color: var(--skip-on-grey-color)
+    filled-container-color: var(--skip-palette-grey),
+    filled-label-text-color: var(--skip-on-palette-grey)
   ));
 }
 
@@ -139,8 +139,8 @@ $label-length-width: 11cqw;
   flex: none;
   width: 58%;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-orange-color),
-    filled-label-text-color: var(--skip-on-orange-color)
+    filled-container-color: var(--skip-palette-orange),
+    filled-label-text-color: var(--skip-on-palette-orange)
   ));
 }
 

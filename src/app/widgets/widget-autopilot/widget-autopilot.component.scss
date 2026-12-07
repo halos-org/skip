@@ -102,8 +102,8 @@
   cursor: pointer;
   container-type: size;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-blue-dim-color),
-    filled-label-text-color: var(--skip-on-blue-dim-color),
+    filled-container-color: var(--skip-palette-blue-dim),
+    filled-label-text-color: var(--skip-on-palette-blue-dim),
     filled-container-height: 100%,
     filled-horizontal-padding: 0px
   ));
@@ -282,7 +282,7 @@ g:active text {
 }
 
 .svg-menu-item {
-  fill: var(--skip-blue-color);
+  fill: var(--skip-palette-blue);
   stroke: var(--mat-sys-outline-variant);
 }
 
@@ -292,7 +292,7 @@ g:active text {
 }
 
 .svg-menu-item-current {
-  fill: var(--skip-blue-color);
+  fill: var(--skip-palette-blue);
   pointer-events: none;
   stroke: var(--mat-sys-outline-variant);
 }
@@ -304,7 +304,7 @@ g:active text {
 }
 
 .svg-menu-item-disabled {
-  fill: var(--skip-blue-color);
+  fill: var(--skip-palette-blue);
   pointer-events: none;
   stroke: var(--mat-sys-outline-variant);
 }

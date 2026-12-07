@@ -157,7 +157,7 @@ body.light-theme {
   border-left: 5px solid var(--skip-zone-alarm-color);
 }
 .ng-valid[required], .ng-valid.required  {
-  border-left: 5px solid var(--skip-green-color);
+  border-left: 5px solid var(--skip-palette-green);
 }
 
 /* Make gridstack resize handles larger */
@@ -485,7 +485,7 @@ widget-ais-radar {
   }
 
   .status-confirmed .target-shape {
-    fill: var(--skip-green-color);
+    fill: var(--skip-palette-green);
   }
 
   .status-unconfirmed .target-shape {
@@ -498,8 +498,8 @@ widget-ais-radar {
   }
 
   .type-aton .target-shape {
-    fill: var(--skip-green-color);
-    stroke: var(--skip-green-color);
+    fill: var(--skip-palette-green);
+    stroke: var(--skip-palette-green);
   }
 
   .selected-ring {
@@ -509,7 +509,7 @@ widget-ais-radar {
     stroke-linecap: square;
     stroke-linejoin: miter;
     opacity: 0.8;
-    filter: drop-shadow(0 0 6px var(--skip-green-color));
+    filter: drop-shadow(0 0 6px var(--skip-palette-green));
   }
 
   .ais-filter-menu-header {
