@@ -1,7 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { execPath } from 'node:process';
-import { THEME_TOKENS, ThemeTokenName } from './theme-tokens.const';
+import { THEME_TOKENS } from './theme-tokens.const';
+
+/** Holds the retired names itself, so the scan for them skips it. */
+const THIS_SPEC = join('src', 'app', 'core', 'constants', 'theme-tokens.spec.ts');
 
 /**
  * jsdom resolves neither `var()` nor theme classes, so these checks run on the compiled stylesheet:
@@ -58,50 +63,51 @@ const WCAG_AA_TEXT_CONTRAST = 4.5;
 const CONTRAST_THEMES: Theme[] = ['dark', 'light'];
 
 /**
- * Each old colour name and the token that carries the same value in every theme. The old names
- * are emitted as `var(<token>)` until the built-in widgets move to the tokens.
+ * Colour names Skip used before the role-named tokens, each renamed to the token with the same
+ * value in every theme. `--skip-card-background-color` was referenced but never declared.
  */
-const OLD_TO_NEW: Record<string, ThemeTokenName> = {
-  '--skip-widget-card-background-color': '--skip-surface',
-  '--skip-widget-card-border-color': '--skip-outline',
-  '--skip-contrast-color': '--skip-on-surface',
-  '--skip-contrast-dim-color': '--skip-on-surface-dim',
-  '--skip-contrast-dimmer-color': '--skip-on-surface-dimmer',
-  '--skip-blue-color': '--skip-palette-blue',
-  '--skip-blue-dim-color': '--skip-palette-blue-dim',
-  '--skip-blue-dimmer-color': '--skip-palette-blue-dimmer',
-  '--skip-on-blue-color': '--skip-on-palette-blue',
-  '--skip-on-blue-dim-color': '--skip-on-palette-blue-dim',
-  '--skip-green-color': '--skip-palette-green',
-  '--skip-green-dim-color': '--skip-palette-green-dim',
-  '--skip-green-dimmer-color': '--skip-palette-green-dimmer',
-  '--skip-purple-color': '--skip-palette-purple',
-  '--skip-purple-dim-color': '--skip-palette-purple-dim',
-  '--skip-purple-dimmer-color': '--skip-palette-purple-dimmer',
-  '--skip-yellow-color': '--skip-palette-yellow',
-  '--skip-yellow-dim-color': '--skip-palette-yellow-dim',
-  '--skip-yellow-dimmer-color': '--skip-palette-yellow-dimmer',
-  '--skip-pink-color': '--skip-palette-pink',
-  '--skip-pink-dim-color': '--skip-palette-pink-dim',
-  '--skip-pink-dimmer-color': '--skip-palette-pink-dimmer',
-  '--skip-orange-color': '--skip-palette-orange',
-  '--skip-orange-dim-color': '--skip-palette-orange-dim',
-  '--skip-orange-dimmer-color': '--skip-palette-orange-dimmer',
-  '--skip-on-orange-color': '--skip-on-palette-orange',
-  '--skip-grey-color': '--skip-palette-grey',
-  '--skip-grey-dim-color': '--skip-palette-grey-dim',
-  '--skip-grey-dimmer-color': '--skip-palette-grey-dimmer',
-  '--skip-on-grey-color': '--skip-on-palette-grey',
-  '--skip-port-color': '--skip-port',
-  '--skip-on-port-color': '--skip-on-port',
-  '--skip-starboard-color': '--skip-starboard',
-  '--skip-on-starboard-color': '--skip-on-starboard',
-  '--skip-zone-nominal-color': '--skip-zone-nominal',
-  '--skip-zone-alert-color': '--skip-zone-alert',
-  '--skip-zone-warn-color': '--skip-zone-warn',
-  '--skip-zone-alarm-color': '--skip-zone-alarm',
-  '--skip-zone-emergency-color': '--skip-zone-emergency',
-};
+const RETIRED_COLOUR_NAMES = [
+  '--skip-widget-card-background-color',
+  '--skip-widget-card-border-color',
+  '--skip-contrast-color',
+  '--skip-contrast-dim-color',
+  '--skip-contrast-dimmer-color',
+  '--skip-blue-color',
+  '--skip-blue-dim-color',
+  '--skip-blue-dimmer-color',
+  '--skip-on-blue-color',
+  '--skip-on-blue-dim-color',
+  '--skip-green-color',
+  '--skip-green-dim-color',
+  '--skip-green-dimmer-color',
+  '--skip-purple-color',
+  '--skip-purple-dim-color',
+  '--skip-purple-dimmer-color',
+  '--skip-yellow-color',
+  '--skip-yellow-dim-color',
+  '--skip-yellow-dimmer-color',
+  '--skip-pink-color',
+  '--skip-pink-dim-color',
+  '--skip-pink-dimmer-color',
+  '--skip-orange-color',
+  '--skip-orange-dim-color',
+  '--skip-orange-dimmer-color',
+  '--skip-on-orange-color',
+  '--skip-grey-color',
+  '--skip-grey-dim-color',
+  '--skip-grey-dimmer-color',
+  '--skip-on-grey-color',
+  '--skip-port-color',
+  '--skip-on-port-color',
+  '--skip-starboard-color',
+  '--skip-on-starboard-color',
+  '--skip-zone-nominal-color',
+  '--skip-zone-alert-color',
+  '--skip-zone-warn-color',
+  '--skip-zone-alarm-color',
+  '--skip-zone-emergency-color',
+  '--skip-card-background-color',
+];
 
 /**
  * Runs the installed Sass CLI in a child process: Sass's JS API refuses to compile when it sees
@@ -219,16 +225,8 @@ describe('theme tokens', () => {
     }
   });
 
-  it('emits each old colour name as a reference to its token', () => {
-    for (const [theme, block] of Object.entries(blocks)) {
-      for (const [oldName, token] of Object.entries(OLD_TO_NEW)) {
-        expect(block.get(oldName), `${oldName} in ${theme}`).toBe(`var(${token})`);
-      }
-    }
-  });
-
-  it('emits no --skip-* property outside the token list, the old-name table and the non-colour list', () => {
-    const known = new Set([...tokenNames, ...Object.keys(OLD_TO_NEW), ...NON_COLOUR_PROPERTIES]);
+  it('emits no --skip-* property outside the token list and the non-colour list', () => {
+    const known = new Set([...tokenNames, ...NON_COLOUR_PROPERTIES]);
     const emitted = new Set([...css.matchAll(/(--skip-[\w-]+)\s*:/g)].map(match => match[1]));
     expect([...emitted].filter(name => !known.has(name))).toEqual([]);
   });
@@ -241,5 +239,21 @@ describe('theme tokens', () => {
       :root { @include tokens.emit(map.remove(dark.$skip-dark-color, on-zone-alarm)); }
     `;
     expect(() => sass(['--stdin'], source)).toThrow(/no "on-zone-alarm" entry for --skip-on-zone-alarm/);
+  });
+});
+
+describe('retired colour names', () => {
+  it('occur nowhere under src/', () => {
+    const files = (readdirSync('src', { recursive: true, encoding: 'utf8' }))
+      .map(entry => join('src', entry))
+      .filter(path => path !== THIS_SPEC && statSync(path).isFile());
+    // Without this the scan can silently find nothing and the test passes on an empty list.
+    expect(files.length, 'no files scanned — is the working directory the repo root?').toBeGreaterThan(100);
+
+    const retiredName = new RegExp(`(${RETIRED_COLOUR_NAMES.join('|')})(?![\\w-])`);
+    const offenders = files.flatMap(path => readFileSync(path, 'utf8').split('\n')
+      .flatMap((text, i) => retiredName.test(text) ? [`${path}:${i + 1}`] : []));
+
+    expect(offenders).toEqual([]);
   });
 });

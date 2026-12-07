@@ -68,49 +68,6 @@ $_token-references: (
   on-accent: surface,
 );
 
-// Old colour names, kept until the widgets move to the tokens above.
-$_legacy-names: (
-  widget-card-background-color: surface,
-  widget-card-border-color: outline,
-  contrast-color: on-surface,
-  contrast-dim-color: on-surface-dim,
-  contrast-dimmer-color: on-surface-dimmer,
-  blue-color: palette-blue,
-  blue-dim-color: palette-blue-dim,
-  blue-dimmer-color: palette-blue-dimmer,
-  on-blue-color: on-palette-blue,
-  on-blue-dim-color: on-palette-blue-dim,
-  green-color: palette-green,
-  green-dim-color: palette-green-dim,
-  green-dimmer-color: palette-green-dimmer,
-  purple-color: palette-purple,
-  purple-dim-color: palette-purple-dim,
-  purple-dimmer-color: palette-purple-dimmer,
-  yellow-color: palette-yellow,
-  yellow-dim-color: palette-yellow-dim,
-  yellow-dimmer-color: palette-yellow-dimmer,
-  pink-color: palette-pink,
-  pink-dim-color: palette-pink-dim,
-  pink-dimmer-color: palette-pink-dimmer,
-  orange-color: palette-orange,
-  orange-dim-color: palette-orange-dim,
-  orange-dimmer-color: palette-orange-dimmer,
-  on-orange-color: on-palette-orange,
-  grey-color: palette-grey,
-  grey-dim-color: palette-grey-dim,
-  grey-dimmer-color: palette-grey-dimmer,
-  on-grey-color: on-palette-grey,
-  port-color: port,
-  on-port-color: on-port,
-  starboard-color: starboard,
-  on-starboard-color: on-starboard,
-  zone-nominal-color: zone-nominal,
-  zone-alert-color: zone-alert,
-  zone-warn-color: zone-warn,
-  zone-alarm-color: zone-alarm,
-  zone-emergency-color: zone-emergency,
-);
-
 // Every theme block includes this, references included: a var() resolves on the element that
 // declares it, so one declared only in :root would carry the dark value into the other themes.
 @mixin emit($theme) {
@@ -121,7 +78,7 @@ $_legacy-names: (
     }
     --skip-#{$token}: #{map.get($theme, $key)};
   }
-  @each $token, $target in map.merge($_token-references, $_legacy-names) {
+  @each $token, $target in $_token-references {
     --skip-#{$token}: var(--skip-#{$target});
   }
 }
