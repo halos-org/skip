@@ -285,6 +285,74 @@ describe('WidgetBmsComponent', () => {
         expect(host.querySelector('tspan.bms-soc-unit')?.textContent).toBe('%');
     });
 
+    // Batteries inside a bank render as compact cards without an energy line, so the
+    // per-battery readout is only visible on batteries that are not assigned to a bank.
+    const renderTwoBatteries = (remaining1: number, remaining2: number, inBank: boolean): HTMLElement => {
+        runtimeOptions.bms.banks = inBank ? [{
+            id: 'bank-1',
+            name: 'House Bank',
+            batteryIds: ['bat1', 'bat2'],
+            connectionMode: 'parallel'
+        }] : [];
+
+        dataServiceMock.subscribePathTreeWithInitial.mockReturnValue({
+            initial: [
+                makeUpdate('self.electrical.batteries.bat1.capacity.remaining', remaining1),
+                makeUpdate('self.electrical.batteries.bat1.capacity.actual', 20),
+                makeUpdate('self.electrical.batteries.bat2.capacity.remaining', remaining2),
+                makeUpdate('self.electrical.batteries.bat2.capacity.actual', 20)
+            ],
+            live$: liveSubject.asObservable()
+        });
+
+        fixture = TestBed.createComponent(WidgetBmsComponent);
+        component = fixture.componentInstance;
+        fixture.componentRef.setInput('id', 'w-bms-energy');
+        fixture.componentRef.setInput('type', 'widget-bms');
+        fixture.componentRef.setInput('theme', themeMock);
+        fixture.detectChanges();
+
+        const internals = component as unknown as {
+            buildRenderSnapshot: () => unknown;
+            render: (snapshot: unknown) => void;
+        };
+        const snapshot = internals.buildRenderSnapshot();
+        if (snapshot) {
+            internals.render(snapshot);
+        }
+        return fixture.nativeElement as HTMLElement;
+    };
+
+    const batteryEnergyTexts = (host: HTMLElement): string[] =>
+        Array.from(host.querySelectorAll('text.bms-actualCapacity'))
+            .map(el => el.textContent ?? '')
+            .sort();
+
+    it('rounds remaining energy in the bank gauge and the battery cards', () => {
+        // The kWh conversion of capacity.remaining (joules) is rarely a round number;
+        // printed raw it showed as e.g. "1.7168641666666666kWh" under the bank gauge.
+        const bankHost = renderTwoBatteries(1.7168641666666666, 10.6, true);
+        expect(bankHost.querySelector('tspan.bank-actualCapacity-value')?.textContent).toBe('12.3');
+        expect(bankHost.querySelector('tspan.bank-actualCapacity-unit')?.textContent).toBe('kWh');
+
+        const cardsHost = renderTwoBatteries(1.7168641666666666, 10.6, false);
+        expect(batteryEnergyTexts(cardsHost)).toEqual(['1.72kWh', '10.6kWh']);
+    });
+
+    it('shows no energy text when the kWh conversion yields no number', () => {
+        const convertSpy = vi.spyOn(unitsMock, 'convertToUnit')
+            .mockImplementation((unit: string, value: unknown) => (unit === 'kWh' ? null : value));
+        try {
+            const bankHost = renderTwoBatteries(1.7, 10.6, true);
+            expect(bankHost.querySelector('tspan.bank-actualCapacity-value')?.textContent ?? '').not.toContain('null');
+
+            const cardsHost = renderTwoBatteries(1.7, 10.6, false);
+            expect(batteryEnergyTexts(cardsHost)).toEqual(['', '']);
+        } finally {
+            convertSpy.mockRestore();
+        }
+    });
+
     // Guards #360: the layout-constant getters must yield well-formed geometry. The
     // NaN only appears when >=2 electrical specs share a test bundle, so this bites
     // in the full suite, not when this spec runs alone.

@@ -1167,8 +1167,11 @@ export class WidgetBmsComponent implements AfterViewInit {
 
   private formatEnergy(value: number | null | undefined): string {
     if (value == null) return '';
-    value = this.units.convertToUnit('kWh', value);
-    return `${value}kWh`;
+    const kwh = this.units.convertToUnit('kWh', value);
+    if (kwh == null || !Number.isFinite(kwh)) return '';
+    const abs = Math.abs(kwh);
+    const decimals = abs >= 100 ? 0 : abs >= 10 ? 1 : 2;
+    return `${kwh.toFixed(decimals)}kWh`;
   }
 
   private formatSoc(value: number | null | undefined): string {
