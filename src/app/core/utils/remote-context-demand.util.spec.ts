@@ -1,4 +1,4 @@
-import { dashboardsRequireRemoteContexts, REMOTE_CONTEXT_WIDGET_TYPES } from './remote-context-demand.util';
+import { configReferencesRemoteContext, dashboardsRequireRemoteContexts, REMOTE_CONTEXT_WIDGET_TYPES } from './remote-context-demand.util';
 import type { Dashboard } from '../services/dashboard.service';
 
 // Mirrors the saved dashboard shape: the host selector is always 'widget-host2'; the real widget
@@ -123,5 +123,22 @@ describe('dashboardsRequireRemoteContexts', () => {
 
   it('exposes widget-ais-radar in the remote-context type set', () => {
     expect(REMOTE_CONTEXT_WIDGET_TYPES.has('widget-ais-radar')).toBe(true);
+  });
+});
+
+describe('configReferencesRemoteContext', () => {
+  it('is true for a config holding a vessels. or atons. path in any storage shape', () => {
+    expect(configReferencesRemoteContext({ paths: { p: { path: 'vessels.urn:mrn:imo:mmsi:111.navigation.position' } } })).toBe(true);
+    expect(configReferencesRemoteContext({ paths: [{ path: 'atons.urn:mrn:imo:mmsi:333.navigation.position' }] })).toBe(true);
+    expect(configReferencesRemoteContext({ datachartPath: 'vessels.urn:mrn:imo:mmsi:222.navigation.speedOverGround' })).toBe(true);
+  });
+
+  it('is false for a config holding only self paths', () => {
+    expect(configReferencesRemoteContext({ paths: { p: { path: 'self.environment.wind.angleApparent' }, q: { path: 'navigation.headingTrue' } } })).toBe(false);
+  });
+
+  it('is false for a missing config', () => {
+    expect(configReferencesRemoteContext(null)).toBe(false);
+    expect(configReferencesRemoteContext(undefined)).toBe(false);
   });
 });

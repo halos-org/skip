@@ -34,11 +34,20 @@ export function dashboardsRequireRemoteContexts(dashboards: Dashboard[] | null |
   return false;
 }
 
+/**
+ * True when one widget's configuration references a remote context path (a string beginning
+ * `vessels.`/`atons.` anywhere in it). Over-matches in the same fail-safe direction as
+ * dashboardsRequireRemoteContexts.
+ */
+export function configReferencesRemoteContext(config: unknown): boolean {
+  return valueReferencesRemoteContext(config);
+}
+
 function widgetNeedsRemoteContext(entry: unknown): boolean {
   const props = (entry as { input?: { widgetProperties?: { type?: string; config?: unknown } } })?.input?.widgetProperties;
   if (!props) return false;
   if (props.type && REMOTE_CONTEXT_WIDGET_TYPES.has(props.type)) return true;
-  return valueReferencesRemoteContext(props.config);
+  return configReferencesRemoteContext(props.config);
 }
 
 function valueReferencesRemoteContext(value: unknown): boolean {

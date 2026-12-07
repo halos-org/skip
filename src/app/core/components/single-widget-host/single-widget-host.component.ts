@@ -4,6 +4,8 @@ import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { WidgetHost2Component } from '../widget-host2/widget-host2.component';
 import { WidgetService } from '../../services/widget.service';
+import { SignalKDeltaService } from '../../services/signalk-delta.service';
+import { configReferencesRemoteContext } from '../../utils/remote-context-demand.util';
 import { IWidget, IWidgetSvcConfig } from '../../interfaces/widgets-interface';
 import { UUID } from '../../utils/uuid.util';
 import { WidgetHostBridge } from './widget-host-bridge';
@@ -11,6 +13,14 @@ import { WidgetHostBridge } from './widget-host-bridge';
 /** Apply a saved per-instance config to the mounted host, once both are available. */
 export function applySavedConfig(cfg: IWidgetSvcConfig | null, host: Pick<WidgetHost2Component, 'reconfigure'> | undefined): void {
   if (cfg && host) host.reconfigure(cfg);
+}
+
+/**
+ * Widen the stream to every context when a saved per-instance config references one. The boot scope
+ * came from the widget type alone (AppNetworkInitService), before this config was delivered.
+ */
+export function widenForSavedConfig(cfg: IWidgetSvcConfig | null, delta: Pick<SignalKDeltaService, 'widenToAllContexts'>): void {
+  if (cfg && configReferencesRemoteContext(cfg)) delta.widenToAllContexts();
 }
 
 /**
@@ -41,6 +51,7 @@ export class SingleWidgetHostComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly widgetService = inject(WidgetService);
   private readonly bridge = inject(WidgetHostBridge);
+  private readonly delta = inject(SignalKDeltaService);
   private readonly host = viewChild(WidgetHost2Component);
 
   // The widget type (component selector) from the route. A param signal keeps it correct even if the
@@ -65,6 +76,7 @@ export class SingleWidgetHostComponent implements OnInit, OnDestroy {
     // Apply the user's saved per-instance config (and later edits) to the mounted tile once both the
     // config and the host are available. Host2 renders its defaults first, then adopts the overlay.
     effect(() => applySavedConfig(this.bridge.config(), this.host()));
+    effect(() => widenForSavedConfig(this.bridge.config(), this.delta));
   }
 
   ngOnInit(): void {
