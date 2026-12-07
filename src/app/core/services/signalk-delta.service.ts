@@ -79,6 +79,7 @@ export class SignalKDeltaService implements OnDestroy {
   private readonly WS_CONNECTION_SUBSCRIBE = "?subscribe=";
   private readonly WS_CONNECTION_META = "&sendMeta=all"; // default but we could use none + specific paths in the future
   private socketWS$: WebSocketSubject<object> | null = null;
+  private socketScope = this.SubscriptionType;
 
   private server = inject(SignalKConnectionService);
   private auth = inject(AuthenticationService);
@@ -163,6 +164,7 @@ export class SignalKDeltaService implements OnDestroy {
 
     const socket = this.getNewWebSocket();
     this.socketWS$ = socket;
+    this.socketScope = this.SubscriptionType;
 
     socket.pipe(takeUntilDestroyed(this._destroyRef))
       .subscribe({
@@ -177,13 +179,17 @@ export class SignalKDeltaService implements OnDestroy {
 
   /**
    * Widens the stream to every context when it is narrower. The scope is part of the socket URL, so
-   * an open socket is reopened through the state machine; a closed one picks the scope up on its next
-   * connect. Never narrows: a session that learns of a remote-context consumer keeps it until reload.
+   * an open or opening socket is reopened through the state machine; otherwise the next connect picks
+   * the scope up. Never narrows: a session that learns of a remote-context consumer keeps it until reload.
    */
   public widenToAllContexts(): void {
     if (this.SubscriptionType === 'all') return;
     this.server.setSubscribeAll(true);
-    if (this.socketWS$) {
+    // Not while WebSocketRetrying: startWebSocketConnection() leaves the scheduled retry armed, and it
+    // would replace the widened socket. The retry builds its URL from the new scope, and a retry
+    // socket already opening with the old one is replaced when it opens (onSocketOpen).
+    const state = this.connectionStateMachine.currentState;
+    if (state === ConnectionState.Connected || state === ConnectionState.WebSocketConnecting) {
       console.log('[Delta Service] Widening the stream to every context: reconnecting...');
       this.connectionStateMachine.startWebSocketConnection();
     }
@@ -288,6 +294,11 @@ export class SignalKDeltaService implements OnDestroy {
     // The reconnected upgrade re-authenticated with the same session cookie; re-probe loginStatus
     // so a session left stale by a failed probe during the drop self-heals without a page reload.
     void this.auth.refreshLoginStatus();
+
+    if (this.socketScope !== this.SubscriptionType) {
+      console.log('[Delta Service] Socket opened with a stale subscription scope: reconnecting...');
+      this.connectionStateMachine.startWebSocketConnection();
+    }
   }
 
   private onSocketClose(event: CloseEvent): void {

@@ -166,6 +166,7 @@ describe('SignalKDeltaService', () => {
     it('re-scopes and reconnects an open self-scoped socket once', () => {
       const { service, conn, csm } = setupWithEndpoint();
       service.connectWS('test');
+      csm.currentState = ConnectionState.Connected;
       csm.startWebSocketConnection.mockClear();
 
       service.widenToAllContexts();
@@ -407,6 +408,42 @@ describe('SignalKDeltaService', () => {
 
       vi.advanceTimersByTime(RETRY_DELAY_MS);
       expect(FakeWebSocket.instances).toHaveLength(2);
+    });
+
+    it('widening while a retry is pending leaves the retry to open one socket subscribed to every context', () => {
+      const { service, csm } = setupConnected();
+      FakeWebSocket.instances[0].serverClose(true, 1005);
+      expect(csm.currentState).toBe(ConnectionState.WebSocketRetrying);
+
+      service.widenToAllContexts();
+      expect(FakeWebSocket.instances).toHaveLength(1);
+
+      vi.advanceTimersByTime(RETRY_DELAY_MS);
+      expect(FakeWebSocket.instances).toHaveLength(2);
+      expect(FakeWebSocket.instances[1].url).toContain('subscribe=all');
+
+      FakeWebSocket.instances[1].serverOpen();
+      vi.advanceTimersByTime(RETRY_DELAY_MS * 10);
+      expect(FakeWebSocket.instances).toHaveLength(2);
+      expect(csm.currentState).toBe(ConnectionState.Connected);
+    });
+
+    it('widening while a self-scoped retry socket is connecting replaces it once it opens', () => {
+      const { service, csm } = setupConnected();
+      FakeWebSocket.instances[0].serverClose(true, 1005);
+      vi.advanceTimersByTime(RETRY_DELAY_MS);
+      expect(FakeWebSocket.instances[1].url).toContain('subscribe=self');
+
+      service.widenToAllContexts();
+      FakeWebSocket.instances[1].serverOpen();
+
+      expect(FakeWebSocket.instances).toHaveLength(3);
+      expect(FakeWebSocket.instances[1].closeRequested).toBe(true);
+      expect(FakeWebSocket.instances[2].url).toContain('subscribe=all');
+      FakeWebSocket.instances[2].serverOpen();
+      vi.advanceTimersByTime(RETRY_DELAY_MS * 10);
+      expect(FakeWebSocket.instances).toHaveLength(3);
+      expect(csm.currentState).toBe(ConnectionState.Connected);
     });
   });
 
