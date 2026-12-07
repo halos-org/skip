@@ -72,12 +72,12 @@ html {
   ));
 
   @include mat.button-overrides((
-    filled-container-color: var(--skip-contrast-dim-color),
-    outlined-outline-color: var(--skip-contrast-color),
+    filled-container-color: var(--skip-on-surface-dim),
+    outlined-outline-color: var(--skip-on-surface),
   ));
 
   @include mat.icon-overrides((
-    color: var(--skip-contrast-color),
+    color: var(--skip-on-surface),
   ));
 
   @include mat.theme-overrides((
@@ -88,8 +88,8 @@ html {
     primary: #831d1d,
     on-primary: #ffdad4,
     outline: #831d1d,
-    tertiary-fixed: var(--skip-contrast-color),
-    tertiary-fixed-dim: var(--skip-contrast-color),
+    tertiary-fixed: var(--skip-on-surface),
+    tertiary-fixed-dim: var(--skip-on-surface),
     ));
 }
 
@@ -354,7 +354,7 @@ widget-ais-radar {
   .radar-rings .ring-label {
     font-size: 14px;
     font-weight: 300;
-    fill: var(--skip-contrast-dim-color);
+    fill: var(--skip-on-surface-dim);
     opacity: 0.75;
   }
 
@@ -364,7 +364,7 @@ widget-ais-radar {
     right: 12px;
     z-index: 2;
     @include mat.fab-overrides((
-      small-container-color: var(--skip-contrast-dimmer-color),
+      small-container-color: var(--skip-on-surface-dimmer),
     ));
   }
 
@@ -374,8 +374,8 @@ widget-ais-radar {
   }
 
   .ais-mode-icon-bg {
-    fill: var(--skip-widget-card-background-color);
-    stroke: var(--skip-contrast-dim-color);
+    fill: var(--skip-surface);
+    stroke: var(--skip-on-surface-dim);
     stroke-width: 2;
   }
 
@@ -404,7 +404,7 @@ widget-ais-radar {
     right: 12px;
     z-index: 2;
     @include mat.fab-overrides((
-      small-container-color: var(--skip-contrast-dimmer-color),
+      small-container-color: var(--skip-on-surface-dimmer),
     ));
   }
 
@@ -434,7 +434,7 @@ widget-ais-radar {
 
   .ais-radar-filter-button.is-active {
     @include mat.fab-overrides((
-      small-container-color: var(--skip-contrast-dim-color),
+      small-container-color: var(--skip-on-surface-dim),
       small-foreground-color: var(--skip-card-background-color),
     ));
   }
@@ -447,14 +447,14 @@ widget-ais-radar {
 
   .ais-radar-collision-button.is-active {
     @include mat.fab-overrides((
-      small-container-color: var(--skip-contrast-dim-color),
+      small-container-color: var(--skip-on-surface-dim),
       small-foreground-color: var(--skip-card-background-color),
     ));
   }
 
   .radar-rings .radar-ownship .ownship-shape {
-    fill: var(--skip-contrast-color);
-    stroke: var(--skip-contrast-color);
+    fill: var(--skip-on-surface);
+    stroke: var(--skip-on-surface);
     stroke-width: 1;
   }
 
@@ -465,7 +465,7 @@ widget-ais-radar {
   }
 
   .motion-vector {
-    stroke: var(--skip-contrast-dim-color);
+    stroke: var(--skip-on-surface-dim);
   }
 
   .target {
@@ -474,14 +474,14 @@ widget-ais-radar {
 
   .target-shape {
     stroke-width: 1.4;
-    stroke: var(--skip-contrast-color);
+    stroke: var(--skip-on-surface);
   }
 
   .target-label {
     font-size: 7px;
     text-anchor: middle;
     dominant-baseline: middle;
-    fill: var(--skip-contrast-color);
+    fill: var(--skip-on-surface);
   }
 
   .status-confirmed .target-shape {
@@ -504,7 +504,7 @@ widget-ais-radar {
 
   .selected-ring {
     fill: none;
-    stroke: var(--skip-contrast-color);
+    stroke: var(--skip-on-surface);
     stroke-width: 4;
     stroke-linecap: square;
     stroke-linejoin: miter;

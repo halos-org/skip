@@ -10,7 +10,7 @@
   height: 100%;
   min-height: 1px;
   // Halo behind the labels so the dashed line does not show through them.
-  --racer-halo: var(--skip-widget-card-background-color);
+  --racer-halo: var(--skip-surface);
   // The along-the-line leg. Purple against the pink of the leg across to the line:
   // neighbouring hues, so the two still read as one measurement in two parts, but far
   // enough apart in tone that a glance pairs each label with its own rule.
@@ -190,7 +190,7 @@
   outline: none;
   // Filled like every other control rather than outlined, and saturated enough to read
   // as a button - but still a tint, because the mark it covers has to show through it.
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   fill-opacity: 0.45;
   stroke: none;
 

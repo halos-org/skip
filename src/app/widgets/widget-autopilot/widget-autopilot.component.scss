@@ -77,7 +77,7 @@
   gap: 4px;
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid var(--skip-widget-card-border-color);
+  border: 1px solid var(--skip-outline);
   background: color-mix(in srgb, var(--mat-sys-surface-container-high) 88%, transparent);
   color: var(--mat-sys-error);
 }
@@ -172,7 +172,7 @@ $label-ctrlbar-width: 11cqw;
   font-variant-caps: normal;
   font-variant-numeric: normal;
   font-variant-east-asian: normal;
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   fill-opacity: 1;
   stroke: none;
 }
@@ -190,7 +190,7 @@ $label-ctrlbar-width: 11cqw;
   font-variant-caps: normal;
   font-variant-numeric: normal;
   font-variant-east-asian: normal;
-  fill: var(--skip-contrast-dim-color);
+  fill: var(--skip-on-surface-dim);
   fill-opacity: 1;
   stroke: none;
 }
@@ -200,11 +200,11 @@ $label-ctrlbar-width: 11cqw;
 }
 
 .svg-element-notifications {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
 }
 
 .svg-element-clear-notifications {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   fill-opacity: 1;
   stroke: none;
 }
@@ -287,7 +287,7 @@ g:active text {
 }
 
 .svg-menu-item-text {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   stroke: none;
 }
 
@@ -298,7 +298,7 @@ g:active text {
 }
 
 .svg-menu-item-current-text {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   stroke: none;
   pointer-events: none;
 }
@@ -321,7 +321,7 @@ g:active text {
 }
 
 .svg-menu-item-cancel-text {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   stroke: none;
 }
 

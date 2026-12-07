@@ -7,7 +7,7 @@
 .ais-dialog {
 	display: grid;
 	gap: 8px;
-	color: var(--skip-contrast-color);
+	color: var(--skip-on-surface);
 }
 
 .ais-dialog-grid {
@@ -30,7 +30,7 @@
 
 .ais-dialog-long-value {
   grid-column: span 3;
-	color: var(--skip-contrast-color);
+	color: var(--skip-on-surface);
 }
 
 .ais-dialog-item {
@@ -53,14 +53,14 @@
 }
 
 .ais-dialog-key {
-	color: var(--skip-contrast-dim-color);
+	color: var(--skip-on-surface-dim);
 	letter-spacing: 0.04em;
 }
 
 .ais-dialog-value {
-	color: var(--skip-contrast-color);
+	color: var(--skip-on-surface);
 }
 
 .ais-dialog-empty {
-	color: var(--skip-contrast-color);
+	color: var(--skip-on-surface);
 }

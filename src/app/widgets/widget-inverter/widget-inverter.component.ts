@@ -136,7 +136,7 @@ export class WidgetInverterComponent implements AfterViewInit {
   });
   protected readonly labelColor = computed(() => {
     const theme = this.theme();
-    return theme ? getColors(this.colorRole(), theme).dim : 'var(--skip-contrast-dim-color)';
+    return theme ? getColors(this.colorRole(), theme).dim : 'var(--skip-on-surface-dim)';
   });
 
   protected readonly widgetColors = computed(() => {
@@ -187,11 +187,11 @@ export class WidgetInverterComponent implements AfterViewInit {
         ),
         metricsLineOne,
         metricsLineTwo,
-        stateBarColor: resolveZoneAwareColor(aggregateState, widgetColors?.dim ?? 'var(--skip-contrast-color)', theme, ignoreZones),
-        titleTextColor: resolveZoneAwareColor(aggregateState, 'var(--skip-contrast-color)', theme, ignoreZones),
-        metaTextColor: resolveZoneAwareColor(inverter.inverterModeState ?? null, 'var(--skip-contrast-dim-color)', theme, ignoreZones),
-        primaryMetricsTextColor: resolveZoneAwareColor(primaryState, 'var(--skip-contrast-color)', theme, ignoreZones),
-        secondaryMetricsTextColor: resolveZoneAwareColor(secondaryState, 'var(--skip-contrast-color)', theme, ignoreZones)
+        stateBarColor: resolveZoneAwareColor(aggregateState, widgetColors?.dim ?? 'var(--skip-on-surface)', theme, ignoreZones),
+        titleTextColor: resolveZoneAwareColor(aggregateState, 'var(--skip-on-surface)', theme, ignoreZones),
+        metaTextColor: resolveZoneAwareColor(inverter.inverterModeState ?? null, 'var(--skip-on-surface-dim)', theme, ignoreZones),
+        primaryMetricsTextColor: resolveZoneAwareColor(primaryState, 'var(--skip-on-surface)', theme, ignoreZones),
+        secondaryMetricsTextColor: resolveZoneAwareColor(secondaryState, 'var(--skip-on-surface)', theme, ignoreZones)
       };
     }
 

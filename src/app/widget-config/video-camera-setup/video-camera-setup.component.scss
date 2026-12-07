@@ -51,7 +51,7 @@
   // (e.g. "Best Quality Smoothest", not "Best QualitySmoothest").
   margin-left: 6px;
   font-size: 0.72rem;
-  color: var(--skip-contrast-dim-color);
+  color: var(--skip-on-surface-dim);
 }
 
 .video-setup__url {
@@ -100,7 +100,7 @@
 
 // Disabled-camera marker shown after the name in the picker.
 .video-setup__off {
-  color: var(--skip-contrast-dim-color);
+  color: var(--skip-on-surface-dim);
 }
 
 // Per-camera enable/disable toggle under the picker.
@@ -221,7 +221,7 @@
   padding: 10px 12px;
   border-radius: 8px;
   font-size: 0.85rem;
-  color: var(--skip-contrast-color);
+  color: var(--skip-on-surface);
   background: color-mix(in srgb, var(--skip-blue-color, #4aa3ff) 16%, transparent);
 
   mat-icon {
@@ -259,7 +259,7 @@
   align-items: center;
   gap: 8px;
   font-size: 0.82rem;
-  color: var(--skip-contrast-dim-color);
+  color: var(--skip-on-surface-dim);
 
   mat-icon {
     flex: 0 0 auto;

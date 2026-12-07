@@ -300,8 +300,8 @@ export class WidgetRacerLineViewComponent {
   protected readonly viewData = this.view.asReadonly();
 
   protected readonly palette = signal<{ color: string; dim: string; dimmer: string }>(
-    { color: 'var(--skip-contrast-color)', dim: 'var(--skip-contrast-dim-color)',
-      dimmer: 'var(--skip-contrast-dimmer-color)' });
+    { color: 'var(--skip-on-surface)', dim: 'var(--skip-on-surface-dim)',
+      dimmer: 'var(--skip-on-surface-dimmer)' });
 
   private cfg(): IWidgetSvcConfig {
     return this.runtime.options() ?? WidgetRacerLineViewComponent.DEFAULT_CONFIG;

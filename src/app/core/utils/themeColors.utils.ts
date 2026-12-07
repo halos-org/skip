@@ -180,7 +180,7 @@ export function getColors(color: string, theme: ITheme): { color: string; dim: s
  *
  * @param {TState | null | undefined} state - The SignalK state (e.g., States.Warn, States.Alarm).
  *   Passed as-is; null/undefined treated as "no state info available".
- * @param {string} defaultColor - Fallback color hex from theme (e.g. 'getColors('blue', theme).color') or CSS variable (e.g., 'var(--skip-contrast-color)').
+ * @param {string} defaultColor - Fallback color hex from theme (e.g. 'getColors('blue', theme).color') or CSS variable (e.g., 'var(--skip-on-surface)').
  *   Returned when state is not available or zones are ignored.
  * @param {ITheme | null} theme - The Skip theme object containing zone colors (zoneNominal, zoneAlarm, etc.).
  *   Can be null if theme loads asynchronously; returns defaultColor in that case.

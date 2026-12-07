@@ -143,10 +143,10 @@ $label-field-width: 13cqw;
   height: 100%;
   box-sizing: border-box;
   padding: 0 4px;
-  border: 1px solid var(--skip-contrast-dimmer-color);
+  border: 1px solid var(--skip-on-surface-dimmer);
   border-radius: 12px;
   background-color: transparent;
-  color: var(--skip-contrast-color);
+  color: var(--skip-on-surface);
   font-family: Roboto;
   font-weight: 700;
   text-align: center;
@@ -164,7 +164,7 @@ $label-field-width: 13cqw;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--skip-contrast-dim-color);
+  color: var(--skip-on-surface-dim);
 }
 
 .widgetOverlay {

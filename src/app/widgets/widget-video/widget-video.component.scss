@@ -17,8 +17,8 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--skip-contrast-color, #fff);
-  background: var(--skip-widget-card-background-color, #1e1e1e);
+  color: var(--skip-on-surface, #fff);
+  background: var(--skip-surface, #1e1e1e);
 }
 
 .video-widget__stage {
@@ -39,8 +39,8 @@
   gap: 8px;
   pointer-events: none;
   font-size: 0.85rem;
-  color: var(--skip-contrast-dim-color, #fff);
-  background: color-mix(in srgb, var(--skip-widget-card-background-color, #000) 70%, transparent);
+  color: var(--skip-on-surface-dim, #fff);
+  background: color-mix(in srgb, var(--skip-surface, #000) 70%, transparent);
 }
 
 .video-widget__player {
@@ -87,7 +87,7 @@
 }
 
 .video-widget__ctrl {
-  color: var(--skip-contrast-color, #fff);
+  color: var(--skip-on-surface, #fff);
   width: 44px;
   height: 44px;
   // Flex-center the glyph on the backdrop — an explicit line-height left the
@@ -181,7 +181,7 @@
   padding: 6px 12px;
   border-radius: 8px;
   font-size: 0.8rem;
-  color: var(--skip-contrast-color, #fff);
+  color: var(--skip-on-surface, #fff);
   text-align: center;
   background: color-mix(in srgb, #000 70%, transparent);
   display: inline-flex;
@@ -199,7 +199,7 @@
 
 .video-widget__retry {
   // The only way back from a terminal error — make it a prominent, themed action.
-  color: var(--skip-contrast-color, #fff);
+  color: var(--skip-on-surface, #fff);
   background: var(--skip-blue-dim-color, #1565c0);
   min-width: auto;
   line-height: 1.6;
@@ -216,15 +216,15 @@
   text-align: center;
   padding: 8px;
   box-sizing: border-box;
-  color: var(--skip-contrast-dim-color);
-  background: color-mix(in srgb, var(--skip-widget-card-background-color) 92%, transparent);
+  color: var(--skip-on-surface-dim);
+  background: color-mix(in srgb, var(--skip-surface) 92%, transparent);
 }
 
 .video-widget__empty-title {
   font-size: 1rem;
-  color: var(--skip-contrast-color);
+  color: var(--skip-on-surface);
 }
 
 .video-widget__empty-hint {
-  color: var(--skip-contrast-dim-color);
+  color: var(--skip-on-surface-dim);
 }

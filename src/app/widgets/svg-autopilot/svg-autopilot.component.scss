@@ -24,13 +24,13 @@ svg {
 }
 
 .contrast-text {
-  fill: var(--skip-contrast-color);
-  stroke: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
+  stroke: var(--skip-on-surface);
 }
 
 .contrast-text-dim {
-  fill: var(--skip-contrast-dim-color);
-  stroke: var(--skip-contrast-dim-color);
+  fill: var(--skip-on-surface-dim);
+  stroke: var(--skip-on-surface-dim);
 }
 
 .awa-text {
@@ -44,7 +44,7 @@ svg {
 }
 
 .card-color {
-  fill: var(--skip-widget-card-background-color);
+  fill: var(--skip-surface);
 }
 
 .fixed-dial-background {
