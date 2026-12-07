@@ -197,6 +197,10 @@ describe('SignalKDeltaService', () => {
 
       expect(conn.setSubscribeAll).toHaveBeenCalledExactlyOnceWith(true);
       expect(csm.startWebSocketConnection).not.toHaveBeenCalled();
+
+      service.connectWS('test');
+      expect(FakeWebSocket.instances).toHaveLength(1);
+      expect(FakeWebSocket.instances[0].url).toContain('subscribe=all');
     });
   });
 
