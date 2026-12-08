@@ -13,7 +13,7 @@ svg {
 }
 
 .fixed-dial-background {
-  fill: var(--skip-grey-color);
+  fill: var(--skip-palette-grey);
 }
 
 .rotating-dial-Backplate {
@@ -23,66 +23,66 @@ svg {
 }
 
 .starboard  {
-  stroke: var(--skip-starboard-color);
+  stroke: var(--skip-starboard);
 }
 
 .port {
-  stroke: var(--skip-port-color);
+  stroke: var(--skip-port);
 }
 
 .heading-background {
-  stroke: var(--skip-grey-color);
-  fill: var(--skip-widget-card-background-color);
+  stroke: var(--skip-palette-grey);
+  fill: var(--skip-surface);
 }
 
 .boat {
-  stop-color: var(--skip-grey-color) !important;
+  stop-color: var(--skip-palette-grey) !important;
 }
 
 .contrast-text {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
 }
 
 .contrast-stroke {
-  stroke: var(--skip-contrast-color);
+  stroke: var(--skip-on-surface);
 }
 
 .card-color {
-  fill: var(--skip-widget-card-background-color);
+  fill: var(--skip-surface);
 }
 
 .true-wind {
-  fill: var(--skip-yellow-color);
+  fill: var(--skip-palette-yellow);
 }
 
 .true-wind-label {
-  fill: var(--skip-yellow-dim-color);
+  fill: var(--skip-palette-yellow-dim);
 }
 
 .app-wind {
-    fill: var(--skip-orange-color);
+    fill: var(--skip-palette-orange);
 }
 
 .app-wind-label {
-    fill: var(--skip-orange-dim-color);
+    fill: var(--skip-palette-orange-dim);
 }
 
 .course-over-ground {
-  fill: var(--skip-pink-color);
+  fill: var(--skip-palette-pink);
 }
 
 .next-waypoint {
-  stroke: var(--skip-green-color);
+  stroke: var(--skip-palette-green);
 }
 
 .next-waypoint-bar {
-  stroke: var(--skip-grey-color);
+  stroke: var(--skip-palette-grey);
 }
 
 .close-hauled-line,
 .run-line {
   fill: none;
-  stroke: var(--skip-contrast-color);
+  stroke: var(--skip-on-surface);
   stroke-width: 5;
   stroke-opacity: 0.6;
 }
@@ -107,11 +107,11 @@ svg {
 }
 
 .wind-trace-port {
-  fill: var(--skip-port-color);
+  fill: var(--skip-port);
 }
 
 .wind-trace-stbd {
-  fill: var(--skip-starboard-color);
+  fill: var(--skip-starboard);
 }
 
 @keyframes wind-trace-fade {
@@ -120,29 +120,29 @@ svg {
 }
 
 .drift {
-  fill: var(--skip-blue-color);
+  fill: var(--skip-palette-blue);
 }
 
 .drift-label {
-  fill: var(--skip-blue-dim-color);
+  fill: var(--skip-palette-blue-dim);
 }
 
 // The set arrow lies behind the drift readout, so it stays faint and the text carries a card halo.
 .drift-set-arrow {
-  fill: var(--skip-blue-color);
+  fill: var(--skip-palette-blue);
   fill-opacity: 0.4;
 }
 
 .drift-halo {
   paint-order: stroke;
-  stroke: var(--skip-widget-card-background-color);
+  stroke: var(--skip-surface);
   stroke-width: 3px;
   stroke-linejoin: round;
 }
 
 .crosshair {
   fill: none;
-  stroke: var(--skip-contrast-color);
+  stroke: var(--skip-on-surface);
   stroke-width: 3;
   stroke-linecap: round;
   opacity: 0.38;
@@ -160,11 +160,11 @@ svg {
 }
 
 .rudder-stbd {
-  stroke: var(--skip-starboard-color);
+  stroke: var(--skip-starboard);
 }
 
 .rudder-port {
-  stroke: var(--skip-port-color);
+  stroke: var(--skip-port);
 }
 
 // Polar overlay. Widths are viewBox units sized for the smallest tile (~215 px, 1 px ≈ 4.65 units):
@@ -180,30 +180,30 @@ svg {
 }
 
 .polar-curve {
-  stroke: var(--skip-blue-color);
+  stroke: var(--skip-palette-blue);
 }
 
 .vmc-edge {
-  stroke: var(--skip-purple-color);
+  stroke: var(--skip-palette-purple);
 }
 
 .vmc-fill {
-  fill: var(--skip-purple-color);
+  fill: var(--skip-palette-purple);
   fill-opacity: 0.3;
 }
 
 // The halo cuts a gap into the curve under the dot, so the dot stays apart from a same-colour line
 // (the night theme maps both to one red).
 .polar-dot-halo {
-  fill: var(--skip-widget-card-background-color);
+  fill: var(--skip-surface);
 }
 
 .polar-dot {
-  fill: var(--skip-blue-color);
-  stroke: var(--skip-contrast-color);
+  fill: var(--skip-palette-blue);
+  stroke: var(--skip-on-surface);
   stroke-width: 4;
 }
 
 .polar-dot.vmc-dot {
-  fill: var(--skip-purple-color);
+  fill: var(--skip-palette-purple);
 }

@@ -77,7 +77,7 @@
   gap: 4px;
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid var(--skip-widget-card-border-color);
+  border: 1px solid var(--skip-outline);
   background: color-mix(in srgb, var(--mat-sys-surface-container-high) 88%, transparent);
   color: var(--mat-sys-error);
 }
@@ -102,8 +102,8 @@
   cursor: pointer;
   container-type: size;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-blue-dim-color),
-    filled-label-text-color: var(--skip-on-blue-dim-color),
+    filled-container-color: var(--skip-palette-blue-dim),
+    filled-label-text-color: var(--skip-on-palette-blue-dim),
     filled-container-height: 100%,
     filled-horizontal-padding: 0px
   ));
@@ -115,15 +115,15 @@
 
 .ap-btn-engage {
   @include mat.button-overrides((
-    filled-container-color: var(--skip-port-color),
-    filled-label-text-color: var(--skip-on-port-color)
+    filled-container-color: var(--skip-port),
+    filled-label-text-color: var(--skip-on-port)
   ));
 }
 
 .ap-btn-disengage {
   @include mat.button-overrides((
-    filled-container-color: var(--skip-starboard-color),
-    filled-label-text-color: var(--skip-on-starboard-color)
+    filled-container-color: var(--skip-starboard),
+    filled-label-text-color: var(--skip-on-starboard)
   ));
 }
 
@@ -172,7 +172,7 @@ $label-ctrlbar-width: 11cqw;
   font-variant-caps: normal;
   font-variant-numeric: normal;
   font-variant-east-asian: normal;
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   fill-opacity: 1;
   stroke: none;
 }
@@ -190,7 +190,7 @@ $label-ctrlbar-width: 11cqw;
   font-variant-caps: normal;
   font-variant-numeric: normal;
   font-variant-east-asian: normal;
-  fill: var(--skip-contrast-dim-color);
+  fill: var(--skip-on-surface-dim);
   fill-opacity: 1;
   stroke: none;
 }
@@ -200,11 +200,11 @@ $label-ctrlbar-width: 11cqw;
 }
 
 .svg-element-notifications {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
 }
 
 .svg-element-clear-notifications {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   fill-opacity: 1;
   stroke: none;
 }
@@ -282,29 +282,29 @@ g:active text {
 }
 
 .svg-menu-item {
-  fill: var(--skip-blue-color);
+  fill: var(--skip-palette-blue);
   stroke: var(--mat-sys-outline-variant);
 }
 
 .svg-menu-item-text {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   stroke: none;
 }
 
 .svg-menu-item-current {
-  fill: var(--skip-blue-color);
+  fill: var(--skip-palette-blue);
   pointer-events: none;
   stroke: var(--mat-sys-outline-variant);
 }
 
 .svg-menu-item-current-text {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   stroke: none;
   pointer-events: none;
 }
 
 .svg-menu-item-disabled {
-  fill: var(--skip-blue-color);
+  fill: var(--skip-palette-blue);
   pointer-events: none;
   stroke: var(--mat-sys-outline-variant);
 }
@@ -321,7 +321,7 @@ g:active text {
 }
 
 .svg-menu-item-cancel-text {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   stroke: none;
 }
 

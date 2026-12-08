@@ -181,7 +181,7 @@ export class WidgetChargerComponent implements AfterViewInit {
   });
   protected readonly labelColor = computed(() => {
     const theme = this.theme();
-    return theme ? getColors(this.colorRole(), theme).dim : 'var(--skip-contrast-dim-color)';
+    return theme ? getColors(this.colorRole(), theme).dim : 'var(--skip-on-surface-dim)';
   });
 
   protected readonly widgetColors = computed(() => {
@@ -534,9 +534,9 @@ export class WidgetChargerComponent implements AfterViewInit {
       .attr('ry', 2)
       .attr('width', WidgetChargerComponent.CHARGER_DISPLAY_BASE_WIDTH + 10)
       .attr('height', WidgetChargerComponent.CHARGER_DISPLAY_BASE_HEIGHT)
-      .attr('fill', 'var(--skip-contrast-dimmer-color)')
+      .attr('fill', 'var(--skip-on-surface-dimmer)')
       .attr('fill-opacity', 0.8)
-      .attr('stroke', 'var(--skip-contrast-dimmer-color)')
+      .attr('stroke', 'var(--skip-on-surface-dimmer)')
       .attr('stroke-width', 0)
       .lower(); */
     shapeGroupEnter.append('path')
@@ -615,9 +615,9 @@ export class WidgetChargerComponent implements AfterViewInit {
         const strokeColor = this.isShapeMode(mode, 'sustain') || isPowerSupply
           ? 'none'
           : this.isShapeMode(mode, 'equalization')
-            ? 'var(--skip-zone-alert-color)'
+            ? 'var(--skip-zone-alert)'
             : this.isShapeMode(mode, 'overload')
-              ? 'var(--skip-zone-alarm-color)'
+              ? 'var(--skip-zone-alarm)'
               : snapshot.widgetColors.color;
 
         const shapeGroup = select(nodes[_index]);
@@ -640,7 +640,7 @@ export class WidgetChargerComponent implements AfterViewInit {
         .attr('x', layout.titleX)
         .attr('y', titleY)
         .attr('font-size', layout.titleFontSize)
-        .attr('fill', 'var(--skip-contrast-dim-color)')
+        .attr('fill', 'var(--skip-on-surface-dim)')
         .text(item => models[item.key]?.titleText ?? this.resolveTitleText(item.charger));
     } else {
       merged.select('text.charger-title').text('');
@@ -652,7 +652,7 @@ export class WidgetChargerComponent implements AfterViewInit {
       .attr('text-anchor', 'end')
       .attr('font-size', layout.primaryFontSize)
       .attr('font-weight', layout.primaryFontWeight)
-      .attr('fill', 'var(--skip-contrast-color)');
+      .attr('fill', 'var(--skip-on-surface)');
 
     merged.select('tspan.voltage-metric-value')
       .text(item => models[item.key]?.voltageText ?? '');
@@ -661,7 +661,7 @@ export class WidgetChargerComponent implements AfterViewInit {
       .attr('dx', 1)
       .attr('font-size', 22)
       .attr('font-weight', 500)
-      .attr('fill', 'var(--skip-contrast-color)')
+      .attr('fill', 'var(--skip-on-surface)')
       .text('V');
 
     merged.select('text.charger-current')
@@ -669,7 +669,7 @@ export class WidgetChargerComponent implements AfterViewInit {
       .attr('y', 48)
       .attr('text-anchor', 'end')
       .attr('font-size', layout.lineOneFontSize)
-      .attr('fill', 'var(--skip-contrast-color)');
+      .attr('fill', 'var(--skip-on-surface)');
 
     merged.select('tspan.current-metric-value')
       .text(item => models[item.key]?.currentText ?? '');
@@ -677,13 +677,13 @@ export class WidgetChargerComponent implements AfterViewInit {
     merged.select('tspan.current-metric-unit')
       .attr('dx', 1)
       .attr('font-size', 12)
-      .attr('fill', 'var(--skip-contrast-color)')
+      .attr('fill', 'var(--skip-on-surface)')
       .text('A');
 
     merged.select('text.charger-power')
       .attr('x', 5)
       .attr('y', 22)
-      .attr('fill', 'var(--skip-contrast-dim-color)')
+      .attr('fill', 'var(--skip-on-surface-dim)')
       .attr('font-size', 10);
 
     merged.select('tspan.power-metric-value')
@@ -692,13 +692,13 @@ export class WidgetChargerComponent implements AfterViewInit {
     merged.select('tspan.power-metric-unit')
       .attr('dx', 1)
       .attr('font-size', 6)
-      .attr('fill', 'var(--skip-contrast-dim-color)')
+      .attr('fill', 'var(--skip-on-surface-dim)')
       .text('W');
 
     merged.select('text.charger-temperature')
       .attr('x', 5)
       .attr('y', 34)
-      .attr('fill', 'var(--skip-contrast-dim-color)')
+      .attr('fill', 'var(--skip-on-surface-dim)')
       .attr('font-size', 10);
 
     merged.select('tspan.temperature-metric-value')
@@ -707,14 +707,14 @@ export class WidgetChargerComponent implements AfterViewInit {
     merged.select('tspan.temperature-metric-unit')
       .attr('dx', 1)
       .attr('font-size', 6)
-      .attr('fill', 'var(--skip-contrast-dim-color)')
+      .attr('fill', 'var(--skip-on-surface-dim)')
       .text(item => models[item.key]?.temperatureUnit ?? '');
 
     merged.select('text.charger-mode')
       .attr('x', 5)
       .attr('y', 46)
       .attr('font-size', 10)
-      .attr('fill', 'var(--skip-contrast-dim-color)')
+      .attr('fill', 'var(--skip-on-surface-dim)')
       .text(item => models[item.key]?.modeText ?? '');
 
     selection.exit().remove();

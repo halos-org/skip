@@ -19,6 +19,7 @@ import { DashboardHistorySeriesSyncService } from '../../services/dashboard-hist
 import { getElectricalWidgetFamilyDescriptor } from '../../contracts/electrical-widget-family.contract';
 import cloneDeep from 'lodash-es/cloneDeep';
 import { uiEventService } from '../../services/uiEvent.service';
+import { applyWidgetAccent } from '../../utils/themeColors.utils';
 
 // Base shape expected from view components (optional defaultConfig)
 // NOTE: Widgets should expose a static DEFAULT_CONFIG to avoid temporary instantiation.
@@ -71,6 +72,8 @@ export class WidgetHost2Component extends BaseWidget implements OnInit, OnDestro
   private readonly _uiEvent = inject(uiEventService);
 
   protected theme = toSignal(this.app.cssThemeColorRoles$, { requireSync: true });
+  // Only the primary colour option sets the accent; secondary options such as bgColor do not.
+  private readonly accentColor = computed(() => this.runtime?.options()?.color);
   protected readonly dashboardStaticView = computed(() => this.dashboard.isDashboardStatic());
   // True when the widget's lazy chunk could not be resolved, so the template shows a retry affordance
   // instead of a silent blank tile.
@@ -112,6 +115,16 @@ export class WidgetHost2Component extends BaseWidget implements OnInit, OnDestro
         this.reinitFromSavedConfig();
       });
     });
+
+    effect(() => {
+      const color = this.accentColor();
+      untracked(() => this.applyAccent(color));
+    });
+  }
+
+  private applyAccent(color: string | undefined): void {
+    const element = this.childRef?.location.nativeElement;
+    if (element instanceof HTMLElement) applyWidgetAccent(element, color);
   }
 
   ngOnInit(): void {
@@ -156,6 +169,7 @@ export class WidgetHost2Component extends BaseWidget implements OnInit, OnDestro
           inputBinding('theme', this.theme)
         ]
       });
+      this.applyAccent(this.accentColor());
       // Created outside the initial CD pass (after the import resolved), so render it now.
       this.childRef.changeDetectorRef.detectChanges();
     }

@@ -62,11 +62,11 @@ const PLACEHOLDER_MODEL: DirectCardDisplayModel = {
   busText: '--',
   metricsLineOne: '--',
   metricsLineTwo: '--',
-  stateBarColor: 'var(--skip-contrast-dim-color)',
-  titleTextColor: 'var(--skip-contrast-dim-color)',
-  metaTextColor: 'var(--skip-contrast-dim-color)',
-  primaryMetricsTextColor: 'var(--skip-contrast-dim-color)',
-  secondaryMetricsTextColor: 'var(--skip-contrast-dim-color)'
+  stateBarColor: 'var(--skip-on-surface-dim)',
+  titleTextColor: 'var(--skip-on-surface-dim)',
+  metaTextColor: 'var(--skip-on-surface-dim)',
+  primaryMetricsTextColor: 'var(--skip-on-surface-dim)',
+  secondaryMetricsTextColor: 'var(--skip-on-surface-dim)'
 };
 
 /**
@@ -169,7 +169,7 @@ export function drawDirectCards<TEntity extends IElectricalTopologySnapshotCore>
       .attr('x', layout.titleX)
       .attr('y', layout.titleY)
       .attr('font-size', layout.titleFontSize)
-      .attr('fill', item => models[item.key]?.titleTextColor ?? 'var(--skip-contrast-color)')
+      .attr('fill', item => models[item.key]?.titleTextColor ?? 'var(--skip-on-surface)')
       .text(item => models[item.key]?.titleText ?? titleFallback(item.entity));
   } else {
     merged.select(`text.${classPrefix}-title`).text('');
@@ -180,7 +180,7 @@ export function drawDirectCards<TEntity extends IElectricalTopologySnapshotCore>
     .attr('y', layout.idY)
     .attr('text-anchor', 'end')
     .attr('font-size', layout.idFontSize)
-    .attr('fill', 'var(--skip-contrast-dim-color)')
+    .attr('fill', 'var(--skip-on-surface-dim)')
     .text(item => item.entity.id);
 
   merged.select(`text.${classPrefix}-mode`)
@@ -188,7 +188,7 @@ export function drawDirectCards<TEntity extends IElectricalTopologySnapshotCore>
     .attr('y', layout.metaY)
     .attr('font-size', layout.metaFontSize)
     .attr('opacity', 0.8)
-    .attr('fill', item => models[item.key]?.metaTextColor ?? 'var(--skip-contrast-dim-color)')
+    .attr('fill', item => models[item.key]?.metaTextColor ?? 'var(--skip-on-surface-dim)')
     .text(item => models[item.key]?.modeText ?? '');
 
   merged.select(`text.${classPrefix}-bus`)
@@ -197,14 +197,14 @@ export function drawDirectCards<TEntity extends IElectricalTopologySnapshotCore>
     .attr('text-anchor', 'end')
     .attr('font-size', layout.metaFontSize)
     .attr('opacity', 0.8)
-    .attr('fill', item => models[item.key]?.metaTextColor ?? 'var(--skip-contrast-dim-color)')
+    .attr('fill', item => models[item.key]?.metaTextColor ?? 'var(--skip-on-surface-dim)')
     .text(item => models[item.key]?.busText ?? '');
 
   merged.select(`text.${classPrefix}-metrics-1`)
     .attr('x', layout.lineOneX)
     .attr('y', layout.lineOneY)
     .attr('font-size', layout.lineOneFontSize)
-    .attr('fill', item => models[item.key]?.primaryMetricsTextColor ?? 'var(--skip-contrast-color)')
+    .attr('fill', item => models[item.key]?.primaryMetricsTextColor ?? 'var(--skip-on-surface)')
     .text(item => models[item.key]?.metricsLineOne ?? '');
 
   merged.select(`text.${classPrefix}-metrics-2`)
@@ -212,7 +212,7 @@ export function drawDirectCards<TEntity extends IElectricalTopologySnapshotCore>
     .attr('y', layout.lineTwoY)
     .attr('font-size', layout.lineTwoFontSize)
     .attr('opacity', 0.85)
-    .attr('fill', item => models[item.key]?.secondaryMetricsTextColor ?? 'var(--skip-contrast-color)')
+    .attr('fill', item => models[item.key]?.secondaryMetricsTextColor ?? 'var(--skip-on-surface)')
     .text(item => models[item.key]?.metricsLineTwo ?? '');
 
   selection.exit().remove();

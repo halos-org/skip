@@ -121,8 +121,8 @@ $label-length-width: 11cqw;
   flex: none;
   width: 18%;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-blue-color),
-    filled-label-text-color: var(--skip-on-blue-color)
+    filled-container-color: var(--skip-palette-blue),
+    filled-label-text-color: var(--skip-on-palette-blue)
   ));
 }
 
@@ -130,8 +130,8 @@ $label-length-width: 11cqw;
   flex: none;
   width: 58%;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-grey-color),
-    filled-label-text-color: var(--skip-on-grey-color)
+    filled-container-color: var(--skip-palette-grey),
+    filled-label-text-color: var(--skip-on-palette-grey)
   ));
 }
 
@@ -139,24 +139,24 @@ $label-length-width: 11cqw;
   flex: none;
   width: 58%;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-orange-color),
-    filled-label-text-color: var(--skip-on-orange-color)
+    filled-container-color: var(--skip-palette-orange),
+    filled-label-text-color: var(--skip-on-palette-orange)
   ));
 }
 
 .port-button {
   flex: 1 1 auto;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-port-color),
-    filled-label-text-color: var(--skip-on-port-color)
+    filled-container-color: var(--skip-port),
+    filled-label-text-color: var(--skip-on-port)
   ));
 }
 
 .starboard-button {
   flex: 1 1 auto;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-starboard-color),
-    filled-label-text-color: var(--skip-on-starboard-color)
+    filled-container-color: var(--skip-starboard),
+    filled-label-text-color: var(--skip-on-starboard)
   ));
 }
 
@@ -175,7 +175,7 @@ $label-length-width: 11cqw;
 
 .len-bias-container {
   flex-basis: 35%;
-  color: var(--skip-contrast-color);
+  color: var(--skip-on-surface);
 }
 
 .boat-container {
@@ -184,11 +184,11 @@ $label-length-width: 11cqw;
 
 // Also colours the two flags inside the length readout, which name the end each one marks.
 .pin {
-  color: var(--skip-port-color);
+  color: var(--skip-port);
 }
 
 .boat {
-  color: var(--skip-starboard-color);
+  color: var(--skip-starboard);
 }
 
 .widgetOverlay {

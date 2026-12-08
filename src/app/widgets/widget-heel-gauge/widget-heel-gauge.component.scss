@@ -20,7 +20,7 @@
 .brand {
   font-size: 25px;
   font-weight: bold;
-  fill: var(--skip-contrast-dim-color);
+  fill: var(--skip-on-surface-dim);
 }
 .angle {
   font-size: 50px;
@@ -56,7 +56,7 @@ svg.scale .tube-highlight-secondary {
 }
 
 .tube-highlight-color {
-  stop-color: var(--skip-contrast-color);
+  stop-color: var(--skip-on-surface);
 }
 
 .opacity1 {
@@ -77,11 +77,11 @@ svg.scale .scale-line {
 
 
 .tick-marks {
-  stroke: var(--skip-contrast-dim-color);
+  stroke: var(--skip-on-surface-dim);
 }
 
 .scale-values {
-  fill: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
   text-anchor: middle;
   dominant-baseline: hanging;
   font-size: 12;

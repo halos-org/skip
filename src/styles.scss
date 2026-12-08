@@ -5,6 +5,7 @@
 @use './themes/_m3dark.scss' as dark;
 @use './themes/_m3light.scss' as light;
 @use './themes/_m3night.scss' as night;
+@use './themes/_tokens.scss' as tokens;
 
 @use './styles-common/settingsTabContent.scss' as settingsTabContent;
 @use './styles-common/pathWarningHint.scss' as pathWarningHint;
@@ -19,144 +20,20 @@
   --mat-sys-background: #{dark.$background};
 
   --skip-nightModeBrightness: 1;
-  --skip-widget-card-background-color: #{dark.$skip-widget-card-background-color};
-  --skip-widget-card-border-color: #{dark.$skip-widget-card-border-color};
-  --skip-widget-card-border-style: solid;
-  --skip-widget-card-border-width: 2px;
 
-  --skip-blue-color: #{dark.$blue};
-  --skip-blue-dim-color: #{dark.$blueDim};
-  --skip-blue-dimmer-color: #{dark.$blueDimmer};
-  --skip-on-blue-color: #{dark.$onBlue};
-  --skip-on-blue-dim-color: #{dark.$onBlueDim};
-
-  --skip-green-color: #{dark.$green};
-  --skip-green-dim-color: #{dark.$greenDim};
-  --skip-green-dimmer-color: #{dark.$greenDimmer};
-
-  --skip-purple-color: #{dark.$purple};
-  --skip-purple-dim-color: #{dark.$purpleDim};
-  --skip-purple-dimmer-color: #{dark.$purpleDimmer};
-
-  --skip-yellow-color: #{dark.$yellow};
-  --skip-yellow-dim-color: #{dark.$yellowDim};
-  --skip-yellow-dimmer-color: #{dark.$yellowDimmer};
-
-  --skip-pink-color: #{dark.$pink};
-  --skip-pink-dim-color: #{dark.$pinkDim};
-  --skip-pink-dimmer-color: #{dark.$pinkDimmer};
-
-  --skip-orange-color: #{dark.$orange};
-  --skip-orange-dim-color: #{dark.$orangeDim};
-  --skip-orange-dimmer-color: #{dark.$orangeDimmer};
-  --skip-on-orange-color: #{dark.$onOrange};
-
-  --skip-contrast-color: #{dark.$contrast};
-  --skip-contrast-dim-color: #{dark.$contrastDim};
-  --skip-contrast-dimmer-color: #{dark.$contrastDimmer};
-
-  --skip-grey-color: #{dark.$grey};
-  --skip-grey-dim-color: #{dark.$greyDim};
-  --skip-grey-dimmer-color: #{dark.$greyDimmer};
-  --skip-on-grey-color: #{dark.$onGrey};
-
-  --skip-port-color: #{dark.$port};
-  --skip-on-port-color: #{dark.$onPort};
-  --skip-starboard-color: #{dark.$starboard};
-  --skip-on-starboard-color: #{dark.$onStarboard};
-  --skip-zone-nominal-color: #{dark.$zone-nominal};
-  --skip-zone-alert-color: #{dark.$zone-alert};
-  --skip-zone-warn-color: #{dark.$zone-warn};
-  --skip-zone-alarm-color: #{dark.$zone-alarm};
-  --skip-zone-emergency-color: #{dark.$zone-emergency};
+  @include tokens.emit(dark.$skip-dark-color);
 }
 
 body.light-theme {
   --mat-sys-background: #{light.$background};
-  --skip-widget-card-background-color: #{light.$skip-widget-card-background-color};
-  --skip-widget-card-border-color: #{light.$skip-widget-card-border-color};
 
-  --skip-contrast-color: #{light.$contrast};
-  --skip-contrast-dim-color: #{light.$contrastDim};
-  --skip-contrast-dimmer-color: #{light.$contrastDimmer};
-  --skip-grey-color: #{light.$grey};
-  --skip-grey-dim-color: #{light.$greyDim};
-  --skip-grey-dimmer-color: #{light.$greyDimmer};
-  --skip-on-grey-color: #{light.$onGrey};
-  --skip-blue-color: #{light.$blue};
-  --skip-blue-dim-color: #{light.$blueDim};
-  --skip-blue-dimmer-color: #{light.$blueDimmer};
-  --skip-on-blue-color: #{light.$onBlue};
-  --skip-on-blue-dim-color: #{light.$onBlueDim};
-  --skip-green-color: #{light.$green};
-  --skip-green-dim-color: #{light.$greenDim};
-  --skip-green-dimmer-color: #{light.$greenDimmer};
-  --skip-purple-color: #{light.$purple};
-  --skip-purple-dim-color: #{light.$purpleDim};
-  --skip-purple-dimmer-color: #{light.$purpleDimmer};
-  --skip-yellow-color: #{light.$yellow};
-  --skip-yellow-dim-color: #{light.$yellowDim};
-  --skip-yellow-dimmer-color: #{light.$yellowDimmer};
-  --skip-pink-color: #{light.$pink};
-  --skip-pink-dim-color: #{light.$pinkDim};
-  --skip-pink-dimmer-color: #{light.$pinkDimmer};
-  --skip-orange-color: #{light.$orange};
-  --skip-orange-dim-color: #{light.$orangeDim};
-  --skip-orange-dimmer-color: #{light.$orangeDimmer};
-  --skip-on-orange-color: #{light.$onOrange};
-  --skip-port-color: #{light.$port};
-  --skip-on-port-color: #{light.$onPort};
-  --skip-starboard-color: #{light.$starboard};
-  --skip-on-starboard-color: #{light.$onStarboard};
-  --skip-zone-nominal-color: #{light.$zone-nominal};
-  --skip-zone-alert-color: #{light.$zone-alert};
-  --skip-zone-warn-color: #{light.$zone-warn};
-  --skip-zone-alarm-color: #{light.$zone-alarm};
-  --skip-zone-emergency-color: #{light.$zone-emergency};
+  @include tokens.emit(light.$skip-light-color);
 }
 
 body.night-theme {
   --mat-sys-background: #{night.$background};
-  --skip-widget-card-background-color: #{night.$skip-widget-card-background-color};
-  --skip-widget-card-border-color: #{night.$skip-widget-card-border-color};
 
-  --skip-contrast-color: #{night.$contrast};
-  --skip-contrast-dim-color: #{night.$contrastDim};
-  --skip-contrast-dimmer-color: #{night.$contrastDimmer};
-  --skip-grey-color: #{night.$grey};
-  --skip-grey-dim-color: #{night.$greyDim};
-  --skip-grey-dimmer-color: #{night.$greyDimmer};
-  --skip-on-grey-color: #{night.$onGrey};
-  --skip-blue-color: #{night.$blue};
-  --skip-blue-dim-color: #{night.$blueDim};
-  --skip-blue-dimmer-color: #{night.$blueDimmer};
-  --skip-on-blue-color: #{night.$onBlue};
-  --skip-on-blue-dim-color: #{night.$onBlueDim};
-  --skip-green-color: #{night.$green};
-  --skip-green-dim-color: #{night.$greenDim};
-  --skip-green-dimmer-color: #{night.$greenDimmer};
-  --skip-purple-color: #{night.$purple};
-  --skip-purple-dim-color: #{night.$purpleDim};
-  --skip-purple-dimmer-color: #{night.$purpleDimmer};
-  --skip-yellow-color: #{night.$yellow};
-  --skip-yellow-dim-color: #{night.$yellowDim};
-  --skip-yellow-dimmer-color: #{night.$yellowDimmer};
-  --skip-pink-color: #{night.$pink};
-  --skip-pink-dim-color: #{night.$pinkDim};
-  --skip-pink-dimmer-color: #{night.$pinkDimmer};
-  --skip-orange-color: #{night.$orange};
-  --skip-orange-dim-color: #{night.$orangeDim};
-  --skip-orange-dimmer-color: #{night.$orangeDimmer};
-  --skip-on-orange-color: #{night.$onOrange};
-  --skip-port-color: #{night.$port};
-  --skip-on-port-color: #{night.$onPort};
-  --skip-starboard-color: #{night.$starboard};
-  --skip-on-starboard-color: #{night.$onStarboard};
-  --skip-zone-nominal-color: #{night.$zone-nominal};
-  --skip-zone-alert-color: #{night.$zone-alert};
-  --skip-zone-warn-color: #{night.$zone-warn};
-  --skip-zone-alarm-color: #{night.$zone-alarm};
-  --skip-zone-emergency-color: #{night.$zone-emergency};
+  @include tokens.emit(night.$skip-night-color);
 }
 
 html {
@@ -195,12 +72,12 @@ html {
   ));
 
   @include mat.button-overrides((
-    filled-container-color: var(--skip-contrast-dim-color),
-    outlined-outline-color: var(--skip-contrast-color),
+    filled-container-color: var(--skip-on-surface-dim),
+    outlined-outline-color: var(--skip-on-surface),
   ));
 
   @include mat.icon-overrides((
-    color: var(--skip-contrast-color),
+    color: var(--skip-on-surface),
   ));
 
   @include mat.theme-overrides((
@@ -211,8 +88,8 @@ html {
     primary: #831d1d,
     on-primary: #ffdad4,
     outline: #831d1d,
-    tertiary-fixed: var(--skip-contrast-color),
-    tertiary-fixed-dim: var(--skip-contrast-color),
+    tertiary-fixed: var(--skip-on-surface),
+    tertiary-fixed-dim: var(--skip-on-surface),
     ));
 }
 
@@ -277,10 +154,10 @@ body.light-theme {
 }
 
 .ng-invalid:not(form) {
-  border-left: 5px solid var(--skip-zone-alarm-color);
+  border-left: 5px solid var(--skip-zone-alarm);
 }
 .ng-valid[required], .ng-valid.required  {
-  border-left: 5px solid var(--skip-green-color);
+  border-left: 5px solid var(--skip-palette-green);
 }
 
 /* Make gridstack resize handles larger */
@@ -466,7 +343,6 @@ widget-ais-radar {
     width: 100%;
     height: 100%;
     border-radius: 12px;
-    background: var(--skip-card-background-color);
   }
 
   .radar-rings .ring {
@@ -477,7 +353,7 @@ widget-ais-radar {
   .radar-rings .ring-label {
     font-size: 14px;
     font-weight: 300;
-    fill: var(--skip-contrast-dim-color);
+    fill: var(--skip-on-surface-dim);
     opacity: 0.75;
   }
 
@@ -487,7 +363,7 @@ widget-ais-radar {
     right: 12px;
     z-index: 2;
     @include mat.fab-overrides((
-      small-container-color: var(--skip-contrast-dimmer-color),
+      small-container-color: var(--skip-on-surface-dimmer),
     ));
   }
 
@@ -497,8 +373,8 @@ widget-ais-radar {
   }
 
   .ais-mode-icon-bg {
-    fill: var(--skip-widget-card-background-color);
-    stroke: var(--skip-contrast-dim-color);
+    fill: var(--skip-surface);
+    stroke: var(--skip-on-surface-dim);
     stroke-width: 2;
   }
 
@@ -527,7 +403,7 @@ widget-ais-radar {
     right: 12px;
     z-index: 2;
     @include mat.fab-overrides((
-      small-container-color: var(--skip-contrast-dimmer-color),
+      small-container-color: var(--skip-on-surface-dimmer),
     ));
   }
 
@@ -557,8 +433,7 @@ widget-ais-radar {
 
   .ais-radar-filter-button.is-active {
     @include mat.fab-overrides((
-      small-container-color: var(--skip-contrast-dim-color),
-      small-foreground-color: var(--skip-card-background-color),
+      small-container-color: var(--skip-on-surface-dim),
     ));
   }
 
@@ -570,14 +445,13 @@ widget-ais-radar {
 
   .ais-radar-collision-button.is-active {
     @include mat.fab-overrides((
-      small-container-color: var(--skip-contrast-dim-color),
-      small-foreground-color: var(--skip-card-background-color),
+      small-container-color: var(--skip-on-surface-dim),
     ));
   }
 
   .radar-rings .radar-ownship .ownship-shape {
-    fill: var(--skip-contrast-color);
-    stroke: var(--skip-contrast-color);
+    fill: var(--skip-on-surface);
+    stroke: var(--skip-on-surface);
     stroke-width: 1;
   }
 
@@ -588,7 +462,7 @@ widget-ais-radar {
   }
 
   .motion-vector {
-    stroke: var(--skip-contrast-dim-color);
+    stroke: var(--skip-on-surface-dim);
   }
 
   .target {
@@ -597,18 +471,18 @@ widget-ais-radar {
 
   .target-shape {
     stroke-width: 1.4;
-    stroke: var(--skip-contrast-color);
+    stroke: var(--skip-on-surface);
   }
 
   .target-label {
     font-size: 7px;
     text-anchor: middle;
     dominant-baseline: middle;
-    fill: var(--skip-contrast-color);
+    fill: var(--skip-on-surface);
   }
 
   .status-confirmed .target-shape {
-    fill: var(--skip-green-color);
+    fill: var(--skip-palette-green);
   }
 
   .status-unconfirmed .target-shape {
@@ -621,18 +495,18 @@ widget-ais-radar {
   }
 
   .type-aton .target-shape {
-    fill: var(--skip-green-color);
-    stroke: var(--skip-green-color);
+    fill: var(--skip-palette-green);
+    stroke: var(--skip-palette-green);
   }
 
   .selected-ring {
     fill: none;
-    stroke: var(--skip-contrast-color);
+    stroke: var(--skip-on-surface);
     stroke-width: 4;
     stroke-linecap: square;
     stroke-linejoin: miter;
     opacity: 0.8;
-    filter: drop-shadow(0 0 6px var(--skip-green-color));
+    filter: drop-shadow(0 0 6px var(--skip-palette-green));
   }
 
   .ais-filter-menu-header {

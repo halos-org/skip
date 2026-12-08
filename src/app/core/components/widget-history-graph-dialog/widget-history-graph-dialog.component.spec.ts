@@ -1074,6 +1074,38 @@ describe('WidgetHistoryGraphDialogComponent', () => {
     expect(dataset?.data[0].y).toBe(14.5);
   });
 
+  describe('series colour of a widget without a dual-axis family', () => {
+    const speedSeries: ISkipSeriesDefinition = {
+      seriesId: 'widget-numeric-1:speed:default',
+      seriesUuid: 'widget-numeric-1:speed:default',
+      ownerWidgetUuid: 'widget-numeric-1',
+      ownerWidgetSelector: 'widget-numeric',
+      path: 'self.navigation.speedThroughWater',
+      enabled: true
+    };
+
+    async function firstSeriesColor(color: string | undefined): Promise<string | undefined> {
+      (component as unknown as { data: { title: string; widget: IWidget; seriesDefinitions: ISkipSeriesDefinition[] } }).data = {
+        title: 'Speed History',
+        widget: { uuid: 'widget-numeric-1', type: 'widget-numeric', config: { displayName: 'Speed', color } } as IWidget,
+        seriesDefinitions: [speedSeries]
+      };
+      const dataset = await (component as unknown as {
+        buildDatasetForSeries: (series: ISkipSeriesDefinition, index: number) => Promise<{ borderColor: string } | null>;
+      }).buildDatasetForSeries(speedSeries, 0);
+      return dataset?.borderColor;
+    }
+
+    it('draws in blue when the widget has no colour option', async () => {
+      expect(await firstSeriesColor(undefined)).toBe(theme.blue);
+    });
+
+    it('draws in the widget\'s colour option', async () => {
+      expect(await firstSeriesColor('green')).toBe(theme.green);
+      expect(await firstSeriesColor('contrast')).toBe(theme.contrast);
+    });
+  });
+
   describe('pointer paths', () => {
     const series = (path: string): ISkipSeriesDefinition => ({
       seriesId: `widget-numeric-1:${path}`,

@@ -18,8 +18,8 @@
 }
 
 .button-color-red {
-  --mat-button-filled-container-color: var(--skip-port-color);
-  --mat-button-filled-label-text-color: var(--skip-on-port-color);
+  --mat-button-filled-container-color: var(--skip-port);
+  --mat-button-filled-label-text-color: var(--skip-on-port);
 }
 
 .timerBarContainer {
@@ -115,7 +115,7 @@ $label-word-width: 26cqw;
 .main-button {
   flex: 1 1 auto;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-port-color),
-    filled-label-text-color: var(--skip-on-port-color)
+    filled-container-color: var(--skip-port),
+    filled-label-text-color: var(--skip-on-port)
   ));
 }

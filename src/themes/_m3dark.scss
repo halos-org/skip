@@ -146,9 +146,13 @@ $skip-dark-color: (
   // contrast curve: white is the best any ink can do against it, and it only just clears AA.
   on-blue-dim: #ffffff,
   green: #00d000, green-dim: #00d000b6, green-dimmer: #00680078,
+  on-green: #000000,
   purple: #A020F0, purple-dim: #A020F0b6, purple-dimmer: #4a0f6e78,
+  on-purple: #ffffff,
   yellow: #ffdf00, yellow-dim: #ffdf00b6, yellow-dimmer: #726e0078,
+  on-yellow: #000000,
   pink: #FC0FC0, pink-dim: #FC0FC0b6, pink-dimmer: #6d075378,
+  on-pink: #000000,
   orange: #ff9100, orange-dim: #ff9100b6, orange-dimmer: #714a0078,
   on-orange: #000000,
   contrast: #FFFFFF, contrast-dim: #ffffffb6, contrast-dimmer: #ffffff29,
@@ -158,11 +162,17 @@ $skip-dark-color: (
   on-port: #ffffff,
   starboard: #008700,
   on-starboard: #ffffff,
+  // Zone inks: whichever of black and white has the higher contrast on the fill.
   zone-nominal: #0164FA,
+  on-zone-nominal: #ffffff,
   zone-alert: #ffff60,
+  on-zone-alert: #000000,
   zone-warn: #ff8d41,
+  on-zone-warn: #000000,
   zone-alarm: #dd0000,
+  on-zone-alarm: #ffffff,
   zone-emergency: #ff0000,
+  on-zone-emergency: #000000,
   widget-card-background-color: #{$_widget-card-background-color},
   widget-card-border-color: #252525,
   background: #{$_background}
@@ -170,56 +180,3 @@ $skip-dark-color: (
 
 // Get App (dark) CSS theming value
 $background: map.get($skip-dark-color, background);
-
-// Get default (dark) Skip CSS theming value
-$skip-widget-card-background-color: map.get($skip-dark-color, widget-card-background-color);
-$skip-widget-card-border-color: map.get($skip-dark-color, widget-card-border-color);
-$skip-widget-action-button-color: map.get($skip-dark-color, widget-action-button-color);
-$skip-widget-action-button-foreground-color: map.get($skip-dark-color, widget-action-button-foreground-color);
-$skip-widget-action-delete-button-color: map.get($skip-dark-color, widget-action-delete-button-color);
-
-$blue: map.get($skip-dark-color, blue);
-$blueDim: map.get($skip-dark-color, blue-dim);
-$blueDimmer: map.get($skip-dark-color, blue-dimmer);
-$onBlue: map.get($skip-dark-color, on-blue);
-$onBlueDim: map.get($skip-dark-color, on-blue-dim);
-
-$green: map.get($skip-dark-color, green);
-$greenDim: map.get($skip-dark-color, green-dim);
-$greenDimmer: map.get($skip-dark-color, green-dimmer);
-
-$purple: map.get($skip-dark-color, purple);
-$purpleDim: map.get($skip-dark-color, purple-dim);
-$purpleDimmer: map.get($skip-dark-color, purple-dimmer);
-
-$yellow: map.get($skip-dark-color, yellow);
-$yellowDim: map.get($skip-dark-color, yellow-dim);
-$yellowDimmer: map.get($skip-dark-color, yellow-dimmer);
-
-$pink: map.get($skip-dark-color, pink);
-$pinkDim: map.get($skip-dark-color, pink-dim);
-$pinkDimmer: map.get($skip-dark-color, pink-dimmer);
-
-$orange: map.get($skip-dark-color, orange);
-$orangeDim: map.get($skip-dark-color, orange-dim);
-$orangeDimmer: map.get($skip-dark-color, orange-dimmer);
-$onOrange: map.get($skip-dark-color, on-orange);
-
-$contrast: map.get($skip-dark-color, contrast);
-$contrastDim: map.get($skip-dark-color, contrast-dim);
-$contrastDimmer: map.get($skip-dark-color, contrast-dimmer);
-
-$grey: map.get($skip-dark-color, grey);
-$greyDim: map.get($skip-dark-color, grey-dim);
-$greyDimmer: map.get($skip-dark-color, grey-dimmer);
-$onGrey: map.get($skip-dark-color, on-grey);
-
-$port: map.get($skip-dark-color, port);
-$onPort: map.get($skip-dark-color, on-port);
-$starboard: map.get($skip-dark-color, starboard);
-$onStarboard: map.get($skip-dark-color, on-starboard);
-$zone-nominal: map.get($skip-dark-color, zone-nominal);
-$zone-alert: map.get($skip-dark-color, zone-alert);
-$zone-warn: map.get($skip-dark-color, zone-warn);
-$zone-alarm: map.get($skip-dark-color, zone-alarm);
-$zone-emergency: map.get($skip-dark-color, zone-emergency);

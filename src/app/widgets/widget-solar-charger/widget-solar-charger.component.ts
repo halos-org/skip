@@ -61,13 +61,13 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
 
   /** Dimmed all-'--' card shown while no charger has reported. */
   private static placeholderDisplayModel(): SolarChargerDisplayModel {
-    const dim = 'var(--skip-contrast-dim-color)';
+    const dim = 'var(--skip-on-surface-dim)';
     return {
       id: '',
       titleText: '',
       panelPowerText: '--',
       panelPowerUnitText: 'W',
-      panelPowerColor: 'var(--skip-contrast-dimmer-color)',
+      panelPowerColor: 'var(--skip-on-surface-dimmer)',
       panelPowerGlowEnabled: false,
       chargerCurrentTextColor: dim,
       chargerMetaTextColor: dim,
@@ -117,7 +117,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
   });
   protected readonly labelColor = computed(() => {
     const theme = this.theme();
-    return theme ? getColors(this.colorRole(), theme).dim : 'var(--skip-contrast-dim-color)';
+    return theme ? getColors(this.colorRole(), theme).dim : 'var(--skip-on-surface-dim)';
   });
 
   private readonly svgRef = viewChild.required<ElementRef<SVGSVGElement>>('solarSvg');
@@ -216,7 +216,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       const chargerCurrentState = solar.currentState ?? null;
       const panelPowerColor = resolveZoneAwareColor(
         panelPowerState,
-        widgetColors?.dim ?? 'var(--skip-contrast-dim-color)',
+        widgetColors?.dim ?? 'var(--skip-on-surface-dim)',
         theme,
         ignoreZones
       );
@@ -227,7 +227,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       );
       const chargerCurrentTextColor = resolveZoneAwareColor(
         chargerCurrentState,
-        'var(--skip-contrast-color)',
+        'var(--skip-on-surface)',
         theme,
         ignoreZones
       );
@@ -237,7 +237,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       );
       const chargerMetaTextColor = resolveZoneAwareColor(
         chargerMetaState,
-        'var(--skip-contrast-color)',
+        'var(--skip-on-surface)',
         theme,
         ignoreZones
       );
@@ -248,7 +248,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       );
       const panelValuesTextColor = resolveZoneAwareColor(
         panelValuesState,
-        'var(--skip-contrast-color)',
+        'var(--skip-on-surface)',
         theme,
         ignoreZones
       );
@@ -259,7 +259,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       );
       const relayValuesTextColor = resolveZoneAwareColor(
         solar.loadCurrentState ?? null,
-        'var(--skip-contrast-color)',
+        'var(--skip-on-surface)',
         theme,
         ignoreZones
       );
@@ -342,7 +342,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       .attr('width', '160%').attr('height', '160%');
     glowFilter.append('feFlood')
       .attr('class', 'solar-panel-glow-flood')
-      .attr('flood-color', 'var(--skip-widget-card-background-color)')
+      .attr('flood-color', 'var(--skip-surface)')
       .attr('flood-opacity', 0.9)
       .attr('result', 'color');
     glowFilter.append('feComposite')
@@ -783,7 +783,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
         .attr('x', layout.titleX)
         .attr('y', layout.titleY)
         .attr('font-size', layout.titleFontSize)
-        .attr('fill', 'var(--skip-contrast-dim-color)')
+        .attr('fill', 'var(--skip-on-surface-dim)')
         .text(item => snapshot.displayModels[item.key]?.titleText ?? this.displayName(item.model));
     } else {
       merged.select('text.solar-charger-title').text('');
@@ -801,13 +801,13 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
     merged.select('tspan.current-metric-unit')
       .attr('dx', 1)
       .attr('font-size', 12)
-      .attr('fill', 'var(--skip-contrast-color)')
+      .attr('fill', 'var(--skip-on-surface)')
       .text('A');
 
     merged.select('text.solar-charger')
       .attr('x', 5)
       .attr('y', 40)
-      .attr('fill', 'var(--skip-contrast-color)')
+      .attr('fill', 'var(--skip-on-surface)')
       .attr('font-size', 8)
       .attr('opacity', 0.8)
       .text(item => item.model.chargerMode);
@@ -824,7 +824,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       .attr('x', 5)
       .attr('y', 73)
       .attr('font-size', 10)
-      .attr('fill', 'var(--skip-contrast-color)')
+      .attr('fill', 'var(--skip-on-surface)')
       .text(item => item.model.relaySectionVisible ? 'Load Output' : '');
 
     merged.select('text.solar-relay-values')
@@ -839,7 +839,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       .attr('transform', `translate(${WidgetSolarChargerComponent.SOLAR_PANEL_X}, ${WidgetSolarChargerComponent.SOLAR_PANEL_Y})`);
 
     merged.select('use.solar-panel-bg')
-      .attr('color', 'var(--skip-contrast-dimmer-color)');
+      .attr('color', 'var(--skip-on-surface-dimmer)');
 
     merged.select('g.solar-panel-progress')
       .each((item, index, nodes) => {
@@ -863,7 +863,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       .attr('font-size', layout.primaryFontSize)
       .attr('font-weight', layout.primaryFontWeight)
       .attr('filter', item => item.model.panelPowerGlowEnabled ? `url(#${this.glowFilterId})` : null)
-      .attr('fill', 'var(--skip-contrast-color)');
+      .attr('fill', 'var(--skip-on-surface)');
 
     merged.select('tspan.solar-panel-power-value')
       .text(item => item.model.panelPowerText);
@@ -872,7 +872,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       .attr('dx', item => item.model.panelPowerUnitText ? 1 : 0)
       .attr('font-size', 20)
       .attr('font-weight', 500)
-      .attr('fill', 'var(--skip-contrast-color)')
+      .attr('fill', 'var(--skip-on-surface)')
       .attr('opacity', item => item.model.panelPowerUnitText ? 1 : 0)
       .text(item => item.model.panelPowerUnitText);
 
@@ -893,7 +893,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       .attr('y', 88)
       .attr('text-anchor', 'middle')
       .attr('font-size', 8)
-      .attr('fill', 'var(--skip-contrast-dim-color)')
+      .attr('fill', 'var(--skip-on-surface-dim)')
       .attr('opacity', 0.8)
       .text('Yield (kWh):');
 
@@ -902,7 +902,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       .attr('y', 88)
       .attr('text-anchor', 'start')
       .attr('font-size', 8)
-      .attr('fill', 'var(--skip-contrast-dim-color)')
+      .attr('fill', 'var(--skip-on-surface-dim)')
       .attr('opacity', 0.8)
       .text(item => item.model.yieldTodayText);
 
@@ -911,7 +911,7 @@ export class WidgetSolarChargerComponent implements AfterViewInit {
       .attr('y', 97.5)
       .attr('text-anchor', 'start')
       .attr('font-size', 8)
-      .attr('fill', 'var(--skip-contrast-dim-color)')
+      .attr('fill', 'var(--skip-on-surface-dim)')
       .attr('opacity', 0.8)
       .text(item => item.model.yieldYesterdayText);
 

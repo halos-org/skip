@@ -6,6 +6,7 @@ import { SettingsService } from './settings.service';
 import { DataService } from './data.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import packageInfo from '../../../../package.json';
+import { PAGE_TOKEN_NAMES, PageThemeTokenMap, themeFromTokens } from '../utils/themeColors.utils';
 
 /**
  * Skip theme hex colors
@@ -65,6 +66,11 @@ export class AppService {
     {label: "Grey", value: "grey"}
   ];
   public readonly cssThemeColorRoles$ = new BehaviorSubject<ITheme|null>(null);
+  /**
+   * The page's resolved theme tokens, keyed by token name; `cssThemeColorRoles$` is derived from
+   * the same snapshot. `widgetThemeTokens()` adds a widget's accent to it.
+   */
+  public readonly themeTokens$ = new BehaviorSubject<PageThemeTokenMap|null>(null);
   private _cssThemeColorRoles: ITheme;
   private readonly _settings = inject(SettingsService);
   private readonly _data = inject(DataService);
@@ -158,49 +164,17 @@ export class AppService {
     console.log("***********************************************");
   }
 
-  private readThemeCssRoleVariables(): ITheme {
-    const root = document.body;
-    const computedStyle = getComputedStyle(root);
-    const cssThemeRolesColor: ITheme = {
-      background: computedStyle.getPropertyValue('--mat-sys-background').trim(),
-      cardColor: computedStyle.getPropertyValue('--skip-widget-card-background-color').trim(),
-      blue: computedStyle.getPropertyValue('--skip-blue-color').trim(),
-      blueDim: computedStyle.getPropertyValue('--skip-blue-dim-color').trim(),
-      blueDimmer: computedStyle.getPropertyValue('--skip-blue-dimmer-color').trim(),
-      green: computedStyle.getPropertyValue('--skip-green-color').trim(),
-      greenDim: computedStyle.getPropertyValue('--skip-green-dim-color').trim(),
-      greenDimmer: computedStyle.getPropertyValue('--skip-green-dimmer-color').trim(),
-      grey: computedStyle.getPropertyValue('--skip-grey-color').trim(),
-      greyDim: computedStyle.getPropertyValue('--skip-grey-dim-color').trim(),
-      greyDimmer: computedStyle.getPropertyValue('--skip-grey-dimmer-color').trim(),
-      orange: computedStyle.getPropertyValue('--skip-orange-color').trim(),
-      orangeDim: computedStyle.getPropertyValue('--skip-orange-dim-color').trim(),
-      orangeDimmer: computedStyle.getPropertyValue('--skip-orange-dimmer-color').trim(),
-      pink: computedStyle.getPropertyValue('--skip-pink-color').trim(),
-      pinkDim: computedStyle.getPropertyValue('--skip-pink-dim-color').trim(),
-      pinkDimmer: computedStyle.getPropertyValue('--skip-pink-dimmer-color').trim(),
-      purple: computedStyle.getPropertyValue('--skip-purple-color').trim(),
-      purpleDim: computedStyle.getPropertyValue('--skip-purple-dim-color').trim(),
-      purpleDimmer: computedStyle.getPropertyValue('--skip-purple-dimmer-color').trim(),
-      contrast: computedStyle.getPropertyValue('--skip-contrast-color').trim(),
-      contrastDim: computedStyle.getPropertyValue('--skip-contrast-dim-color').trim(),
-      contrastDimmer: computedStyle.getPropertyValue('--skip-contrast-dimmer-color').trim(),
-      yellow: computedStyle.getPropertyValue('--skip-yellow-color').trim(),
-      yellowDim: computedStyle.getPropertyValue('--skip-yellow-dim-color').trim(),
-      yellowDimmer: computedStyle.getPropertyValue('--skip-yellow-dimmer-color').trim(),
-      port: computedStyle.getPropertyValue('--skip-port-color').trim(),
-      starboard: computedStyle.getPropertyValue('--skip-starboard-color').trim(),
-      zoneNominal: computedStyle.getPropertyValue('--skip-zone-nominal-color').trim(),
-      zoneAlert: computedStyle.getPropertyValue('--skip-zone-alert-color').trim(),
-      zoneWarn: computedStyle.getPropertyValue('--skip-zone-warn-color').trim(),
-      zoneAlarm: computedStyle.getPropertyValue('--skip-zone-alarm-color').trim(),
-      zoneEmergency: computedStyle.getPropertyValue('--skip-zone-emergency-color').trim(),
-    };
-    return cssThemeRolesColor;
+  private readThemeCssRoleVariables(): PageThemeTokenMap {
+    const computedStyle = getComputedStyle(document.body);
+    return Object.fromEntries(
+      PAGE_TOKEN_NAMES.map(name => [name, computedStyle.getPropertyValue(name).trim()])
+    ) as PageThemeTokenMap;
   }
 
   private refreshThemeSnapshot(): void {
-    this._cssThemeColorRoles = this.readThemeCssRoleVariables();
+    const tokens = this.readThemeCssRoleVariables();
+    this._cssThemeColorRoles = themeFromTokens(tokens);
+    this.themeTokens$.next(tokens);
     this.cssThemeColorRoles$.next(this._cssThemeColorRoles);
   }
 

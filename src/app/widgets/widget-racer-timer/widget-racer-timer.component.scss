@@ -100,24 +100,24 @@ $label-field-width: 13cqw;
   flex: none;
   width: 18%;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-blue-color),
-    filled-label-text-color: var(--skip-on-blue-color)
+    filled-container-color: var(--skip-palette-blue),
+    filled-label-text-color: var(--skip-on-palette-blue)
   ));
 }
 
 .primary-button {
   flex: 1 1 auto;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-port-color),
-    filled-label-text-color: var(--skip-on-port-color)
+    filled-container-color: var(--skip-port),
+    filled-label-text-color: var(--skip-on-port)
   ));
 }
 
 .secondary-button {
   flex: 1 1 auto;
   @include mat.button-overrides((
-    filled-container-color: var(--skip-blue-color),
-    filled-label-text-color: var(--skip-on-blue-color)
+    filled-container-color: var(--skip-palette-blue),
+    filled-label-text-color: var(--skip-on-palette-blue)
   ));
 }
 
@@ -143,10 +143,10 @@ $label-field-width: 13cqw;
   height: 100%;
   box-sizing: border-box;
   padding: 0 4px;
-  border: 1px solid var(--skip-contrast-dimmer-color);
+  border: 1px solid var(--skip-on-surface-dimmer);
   border-radius: 12px;
   background-color: transparent;
-  color: var(--skip-contrast-color);
+  color: var(--skip-on-surface);
   font-family: Roboto;
   font-weight: 700;
   text-align: center;
@@ -164,7 +164,7 @@ $label-field-width: 13cqw;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--skip-contrast-dim-color);
+  color: var(--skip-on-surface-dim);
 }
 
 .widgetOverlay {

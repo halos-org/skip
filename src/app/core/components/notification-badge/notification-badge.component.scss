@@ -8,19 +8,19 @@
 }
 
 .icon-alert-color {
-  --mat-list-list-item-leading-icon-color: var(--skip-zone-alert-color);
+  --mat-list-list-item-leading-icon-color: var(--skip-zone-alert);
 }
 
 .icon-warn-color {
-  --mat-list-list-item-leading-icon-color: var(--skip-zone-warn-color);
+  --mat-list-list-item-leading-icon-color: var(--skip-zone-warn);
 }
 
 .icon-alarm-color {
-  --mat-list-list-item-leading-icon-color: var(--skip-zone-alarm-color);
+  --mat-list-list-item-leading-icon-color: var(--skip-zone-alarm);
 }
 
 .icon-emergency-color {
-  --mat-list-list-item-leading-icon-color: var(--skip-zone-emergency-color);
+  --mat-list-list-item-leading-icon-color: var(--skip-zone-emergency);
 }
 
  // Blink button on Alarm or Emergency state
@@ -29,12 +29,12 @@
 }
 
 @keyframes blinking-emergency {
-  0%{		background-color: var(--skip-zone-alarm-color);	}
+  0%{		background-color: var(--skip-zone-alarm);	}
   50%{	background-color: var(--mat-sys-primary);	}
-  100%{	background-color: var(--skip-zone-alarm-color);	}
+  100%{	background-color: var(--skip-zone-alarm);	}
 }
 
 // Change icon color based on warn state
 .warn {
-  color: var(--skip-zone-warn-color);
+  color: var(--skip-zone-warn);
 }

@@ -16,39 +16,39 @@ svg {
 }
 
 .starboard  {
-  stroke: var(--skip-starboard-color);
+  stroke: var(--skip-starboard);
 }
 
 .port {
-  stroke: var(--skip-port-color);
+  stroke: var(--skip-port);
 }
 
 .contrast-text {
-  fill: var(--skip-contrast-color);
-  stroke: var(--skip-contrast-color);
+  fill: var(--skip-on-surface);
+  stroke: var(--skip-on-surface);
 }
 
 .contrast-text-dim {
-  fill: var(--skip-contrast-dim-color);
-  stroke: var(--skip-contrast-dim-color);
+  fill: var(--skip-on-surface-dim);
+  stroke: var(--skip-on-surface-dim);
 }
 
 .awa-text {
-  fill: var(--skip-orange-color);
-  stroke: var(--skip-orange-color);
+  fill: var(--skip-palette-orange);
+  stroke: var(--skip-palette-orange);
 }
 
 .awa-text-dim {
-  fill: var(--skip-orange-dim-color);
-  stroke: var(--skip-orange-dim-color);
+  fill: var(--skip-palette-orange-dim);
+  stroke: var(--skip-palette-orange-dim);
 }
 
 .card-color {
-  fill: var(--skip-widget-card-background-color);
+  fill: var(--skip-surface);
 }
 
 .fixed-dial-background {
-  fill: var(--skip-grey-color);
+  fill: var(--skip-palette-grey);
 }
 
 .rotating-dial-Backplate {
@@ -56,14 +56,14 @@ svg {
 }
 
 .rudderPort {
-  fill: var(--skip-port-color);
+  fill: var(--skip-port);
 }
 
 .rudderStarboard  {
-  fill: var(--skip-starboard-color);
+  fill: var(--skip-starboard);
 }
 
 .boxes {
-  stroke: var(--skip-grey-color);
-  fill: var(--skip-grey-color);
+  stroke: var(--skip-palette-grey);
+  fill: var(--skip-palette-grey);
 }

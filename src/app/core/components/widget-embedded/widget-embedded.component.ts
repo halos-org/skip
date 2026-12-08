@@ -7,6 +7,7 @@ import { WidgetMetadataDirective } from '../../directives/widget-metadata.direct
 import { WidgetRuntimeDirective } from '../../directives/widget-runtime.directive';
 import { WidgetService } from '../../services/widget.service';
 import { AppService } from '../../services/app-service';
+import { applyWidgetAccent } from '../../utils/themeColors.utils';
 
 // Base shape expected from view components
 interface WidgetViewComponentBase { defaultConfig?: IWidgetSvcConfig }
@@ -127,6 +128,8 @@ export class WidgetEmbeddedComponent implements OnInit, OnDestroy {
 
     if (this.outlet && this.compType) {
       this.childRef = this.outlet.createComponent(this.compType);
+      // The config is static, so the accent is set once.
+      applyWidgetAccent(this.childRef.location.nativeElement, this.widgetProperties.config?.color);
       this.childRef.setInput('id', this.widgetProperties.uuid);
       this.childRef.setInput('type', this.widgetProperties.type);
       // Pass current theme value; ongoing updates handled by effect in ctor.

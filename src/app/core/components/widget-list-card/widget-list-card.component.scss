@@ -54,24 +54,24 @@
 }
 
 .dependency-error {
-  color: var(--skip-port-color);
+  color: var(--skip-port);
   font-weight: bold;
 }
 
 .dependency-required-ok {
-  color: var(--skip-starboard-color);
+  color: var(--skip-starboard);
   font-weight: bold;
 }
 .dependency-required-error {
-  color: var(--skip-port-color);
+  color: var(--skip-port);
   font-weight: bold;
   text-decoration: underline;
 }
 .dependency-optional-ok {
-  color: var(--skip-starboard-color);
+  color: var(--skip-starboard);
 }
 .dependency-optional-error {
-  color: var(--skip-port-color);
+  color: var(--skip-port);
 }
 .dependency-optional-missing-met {
   color: var(--mat-sys-outline);
@@ -87,7 +87,7 @@
 }
 
 .dependency-ok {
-  color: var(--skip-starboard-color);
+  color: var(--skip-starboard);
 }
 
 .no-text-select {

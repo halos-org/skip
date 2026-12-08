@@ -51,22 +51,22 @@
 }
 
 .bms-flow-line {
-  stroke: var(--skip-zone-nominal-color);
+  stroke: var(--skip-zone-nominal);
   stroke-width: 3px;
   stroke-dasharray: 6 6;
   animation: flow-dash 2s linear infinite;
 }
 
 .bms-flow-line--out {
-  stroke: var(--skip-zone-warn-color);
+  stroke: var(--skip-zone-warn);
 }
 
 .bms-flow-line--in {
-  stroke: var(--skip-zone-nominal-color);
+  stroke: var(--skip-zone-nominal);
 }
 
 .bms-flow-line--neutral {
-  stroke: var(--skip-widget-card-border-color);
+  stroke: var(--skip-outline);
   animation: none;
 }
 
@@ -90,7 +90,7 @@
   gap: 8px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid var(--skip-widget-card-border-color);
+  border: 1px solid var(--skip-outline);
   background: color-mix(in srgb, var(--mat-sys-surface-container-high) 88%, transparent);
 }
 

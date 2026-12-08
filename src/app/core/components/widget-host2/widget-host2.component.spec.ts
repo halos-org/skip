@@ -407,6 +407,45 @@ describe('WidgetHost2Component', () => {
         expect(testWidget.config).toEqual(configSnapshot);
     });
 
+    async function mountedWidgetElement(): Promise<HTMLElement> {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const element = (fixture.nativeElement as HTMLElement).querySelector('stub-widget');
+        if (!(element instanceof HTMLElement)) throw new Error('widget element not created');
+        return element;
+    }
+
+    it('sets the accent of the primary colour option on the widget element, not of bgColor', async () => {
+        testWidget.config = { ...testWidget.config, color: 'blue', bgColor: 'green' } as IWidgetSvcConfig;
+
+        const element = await mountedWidgetElement();
+
+        expect(element.style.getPropertyValue('--skip-accent')).toBe('var(--skip-palette-blue)');
+        expect(element.style.getPropertyValue('--skip-accent-dim')).toBe('var(--skip-palette-blue-dim)');
+        expect(element.style.getPropertyValue('--skip-accent-dimmer')).toBe('var(--skip-palette-blue-dimmer)');
+        expect(element.style.getPropertyValue('--skip-on-accent')).toBe('var(--skip-on-palette-blue)');
+    });
+
+    it('sets the contrast accent on a widget without a colour option', async () => {
+        const element = await mountedWidgetElement();
+
+        expect(element.style.getPropertyValue('--skip-accent')).toBe('var(--skip-on-surface)');
+        expect(element.style.getPropertyValue('--skip-on-accent')).toBe('var(--skip-surface)');
+    });
+
+    it('updates the accent on the same element when the colour option changes', async () => {
+        testWidget.config = { ...testWidget.config, color: 'blue' } as IWidgetSvcConfig;
+        const element = await mountedWidgetElement();
+
+        component.reconfigure({ ...testWidget.config, color: 'green' } as IWidgetSvcConfig);
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect((fixture.nativeElement as HTMLElement).querySelector('stub-widget')).toBe(element);
+        expect(element.style.getPropertyValue('--skip-accent')).toBe('var(--skip-palette-green)');
+        expect(element.style.getPropertyValue('--skip-on-accent')).toBe('var(--skip-on-palette-green)');
+    });
+
     // A re-pointed widget reads the configured path from the runtime options while the streams
     // diff replays the new path's sample, so the runtime must hold the new config first.
     it('updates the runtime options before re-diffing the streams on reconfigure', () => {
