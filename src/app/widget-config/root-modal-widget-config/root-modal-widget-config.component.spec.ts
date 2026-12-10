@@ -891,6 +891,13 @@ describe('ModalWidgetComponent polar overlay status', () => {
       expect(lift.nextElementSibling).toBeNull();
     });
 
+    it('releases the shift path when the dialog closes with the box checked', () => {
+      const fixture = open(checked(true));
+      expect(liftHint(fixture)).toBe(NO_DATA);
+      fixture.destroy();
+      expect(released).toContain(SHIFT);
+    });
+
     it('offers no checkbox for a widget without the option', () => {
       const fixture = open({ ...structuredClone(WidgetRacesteerComponent.DEFAULT_CONFIG), widgetName: 'Race Steer' } as IWidgetSvcConfig);
       expect(fixture.nativeElement.querySelector('mat-checkbox[name="liftHeaderEnable"]')).toBeNull();
