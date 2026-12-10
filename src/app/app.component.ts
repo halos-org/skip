@@ -364,16 +364,23 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   /**
    * A press anywhere outside the toolbar dismisses it when shown, or flashes the
-   * edge-peek cue when hidden. Presses on the toolbar itself do neither.
+   * edge-peek cue when hidden. Presses on the toolbar itself do neither. Touch
+   * presses never flash the cue: touch reveals by swiping down, and an 8 px strip
+   * is too small to tap.
    */
-  protected onShellPointerDown(event: Event): void {
+  protected onShellPointerDown(event: PointerEvent): void {
     if ((event.target as Element | null)?.closest('app-toolbar')) return;
     if (this.chrome.revealed()) this.chrome.hide();
-    else this.chrome.pulsePeek();
+    else if (event.pointerType !== 'touch') this.chrome.pulsePeek();
   }
 
-  /** Throttled edge-peek cue on pointer activity. */
-  protected onMouseActivity(): void {
+  /**
+   * Throttled edge-peek cue on mouse or pen movement. Bound to pointermove rather
+   * than mousemove because browsers follow a touch tap with a compatibility
+   * mousemove that carries no pointer type.
+   */
+  protected onPointerActivity(event: PointerEvent): void {
+    if (event.pointerType === 'touch') return;
     const now = performance.now();
     if (now - this._lastPeekAt < MOUSE_PEEK_THROTTLE_MS) return;
     this._lastPeekAt = now;

@@ -14,7 +14,7 @@
   (pageNav)="pageNav($event)"
   (chromeIntent)="onChromeIntent($event)"
   (pointerdown)="onShellPointerDown($event)"
-  (mousemove)="onMouseActivity()"
+  (pointermove)="onPointerActivity($event)"
 >
   @if (dashboardVisible() && !embed()) {
     <app-toolbar />
