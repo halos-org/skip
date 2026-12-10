@@ -1,9 +1,9 @@
 import { Component, OnDestroy, inject, ChangeDetectionStrategy, input, effect, untracked, signal, computed, WritableSignal } from '@angular/core';
 import { Subscription, interval } from 'rxjs';
-import { IWidgetSvcConfig } from '../../core/interfaces/widgets-interface';
+import { DEFAULT_WIDGET_UPDATE_INTERVAL_MS, IWidgetSvcConfig } from '../../core/interfaces/widgets-interface';
 import { POLAR_OVERLAY_DIAL_RADIUS, POLAR_OVERLAY_PEAK_RADIUS, PolarOverlayMode, SvgWindsteerComponent, WindTraceSample } from '../svg-windsteer/svg-windsteer.component';
 import { WidgetRuntimeDirective } from '../../core/directives/widget-runtime.directive';
-import { WidgetStreamsDirective, widgetPathSignature } from '../../core/directives/widget-streams.directive';
+import { WidgetStreamsDirective, staleDataTimeoutMs, widgetPathSignature } from '../../core/directives/widget-streams.directive';
 import { IPathUpdate } from '../../core/services/data.service';
 import { ITheme } from '../../core/services/app-service';
 import { UnitsService } from '../../core/services/units.service';
@@ -17,10 +17,6 @@ import { nextTack } from '../../core/utils/lift-header.util';
 // Default rolling window (seconds) for the wind shift traces; the single
 // source of truth for both the default config and the missing-value fallback.
 const DEFAULT_WIND_SECTOR_WINDOW_SECONDS = 5;
-
-// Default stale-data TTL (seconds): an indicator hides this long after its last valid sample.
-// Single source of truth for the default config and the missing/invalid-value fallback.
-const DEFAULT_DATA_TIMEOUT_SECONDS = 5;
 
 // 45° in rad, as a literal: the dashboard-schema generator reads DEFAULT_CONFIG values statically.
 const DEFAULT_CLOSE_HAULED_LINE_ANGLE_RAD = 0.7853981633974483;
@@ -285,7 +281,7 @@ export class WidgetWindComponent implements OnDestroy {
     polarOverlayEnable: true,
     updateInterval: 1000,
     enableTimeout: false,
-    dataTimeout: DEFAULT_DATA_TIMEOUT_SECONDS
+    dataTimeout: 5
   };
 
   /** Options stored in a unit their value alone does not show; published in the dashboard schema. */
@@ -506,14 +502,10 @@ export class WidgetWindComponent implements OnDestroy {
   // timer fires (no valid sample within the TTL) the flag goes false and the indicator hides.
   // Independent of the streams-directive enableTimeout, so it works whether that is on or off.
   private readonly freshnessTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  // The TTL follows the streams directive's stale-data rule, so Wind Steer blanks when other widgets do.
   private dataTtlMs(): number {
-    const cfg = this.runtime.options();
-    const configured = cfg?.dataTimeout;
-    const base = (typeof configured === 'number' && configured > 0 ? configured : DEFAULT_DATA_TIMEOUT_SECONDS) * 1000;
-    // Never shorter than twice the sample cadence, so a healthy but slow-updating stream cannot
-    // lapse between samples and flicker the indicator.
-    const cadence = typeof cfg?.updateInterval === 'number' && cfg.updateInterval > 0 ? cfg.updateInterval : 0;
-    return Math.max(base, cadence * 2);
+    const sample = Number(this.runtime.options()?.updateInterval);
+    return staleDataTimeoutMs(Number.isFinite(sample) && sample > 0 ? sample : DEFAULT_WIDGET_UPDATE_INTERVAL_MS);
   }
   // An angle is drawn whenever the dial's north is known. A stale heading leaves the dial turned at
   // its last heading on that same north, so a converted marker stays consistent with it.

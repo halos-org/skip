@@ -16,7 +16,7 @@ const FIXED_DATA_TIMEOUT_MS = 5000;
  * sample period at or above the fixed TTL would expire between healthy samples. Two periods leave
  * room for one on-time sample. A shorter period keeps the 5s floor.
  */
-function staleDataTimeoutMs(sampleMs: number): number {
+export function staleDataTimeoutMs(sampleMs: number): number {
   return sampleMs >= FIXED_DATA_TIMEOUT_MS ? sampleMs * 2 : FIXED_DATA_TIMEOUT_MS;
 }
 
