@@ -37,7 +37,8 @@ interface HotkeyTestEvent {
 interface AppComponentHotkeyApi {
   dashboardVisible: { set: (v: boolean) => void };
   handleKeyDown: (key: string, event: HotkeyTestEvent) => void;
-  onShellPointerDown: (event: { target: { closest: (sel: string) => unknown } }) => void;
+  onShellPointerDown: (event: { target: { closest: (sel: string) => unknown }; pointerType: string }) => void;
+  onPointerActivity: (event: { pointerType: string }) => void;
 }
 
 interface AppComponentNotifyApi {
@@ -598,8 +599,10 @@ describe('AppComponent', () => {
   });
 
   describe('press-outside dismissal', () => {
-    const outside = { target: { closest: () => null } };
-    const onToolbar = { target: { closest: (sel: string) => (sel === 'app-toolbar' ? {} : null) } };
+    const outside = { target: { closest: () => null }, pointerType: 'mouse' };
+    const touchOutside = { ...outside, pointerType: 'touch' };
+    const penOutside = { ...outside, pointerType: 'pen' };
+    const onToolbar = { target: { closest: (sel: string) => (sel === 'app-toolbar' ? {} : null) }, pointerType: 'mouse' };
 
     it('dismisses the shown toolbar on a press outside it', () => {
       const app = create();
@@ -623,6 +626,74 @@ describe('AppComponent', () => {
       app.onShellPointerDown(onToolbar);
       expect(chrome.hide).not.toHaveBeenCalled();
       expect(chrome.pulsePeek).not.toHaveBeenCalled();
+    });
+
+    it('does not flash the peek on a touch press while the toolbar is hidden (#755)', () => {
+      const app = create();
+      chrome.revealed.set(false);
+      app.onShellPointerDown(touchOutside);
+      expect(chrome.pulsePeek).not.toHaveBeenCalled();
+      expect(chrome.hide).not.toHaveBeenCalled();
+    });
+
+    it('flashes the peek on a pen press while the toolbar is hidden', () => {
+      const app = create();
+      chrome.revealed.set(false);
+      app.onShellPointerDown(penOutside);
+      expect(chrome.pulsePeek).toHaveBeenCalledTimes(1);
+    });
+
+    it('dismisses the shown toolbar on a touch press outside it', () => {
+      const app = create();
+      chrome.revealed.set(true);
+      app.onShellPointerDown(touchOutside);
+      expect(chrome.hide).toHaveBeenCalledTimes(1);
+      expect(chrome.pulsePeek).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('pointer-movement peek', () => {
+    function shellEvent(type: string, pointerType?: string): Event {
+      const event = new Event(type, { bubbles: true });
+      if (pointerType !== undefined) Object.defineProperty(event, 'pointerType', { value: pointerType });
+      return event;
+    }
+
+    it('flashes the peek on mouse movement', () => {
+      create().onPointerActivity({ pointerType: 'mouse' });
+      expect(chrome.pulsePeek).toHaveBeenCalledTimes(1);
+    });
+
+    it('flashes the peek on pen movement', () => {
+      create().onPointerActivity({ pointerType: 'pen' });
+      expect(chrome.pulsePeek).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not flash the peek on touch movement (#755)', () => {
+      create().onPointerActivity({ pointerType: 'touch' });
+      expect(chrome.pulsePeek).not.toHaveBeenCalled();
+    });
+
+    it('throttles repeated movement', () => {
+      const app = create();
+      app.onPointerActivity({ pointerType: 'mouse' });
+      app.onPointerActivity({ pointerType: 'mouse' });
+      expect(chrome.pulsePeek).toHaveBeenCalledTimes(1);
+    });
+
+    // Browsers follow a touch tap with a compatibility mousemove, which carries no pointer type;
+    // the shell must listen to pointer events so that mousemove cannot flash the peek.
+    it('ignores the compatibility mousemove that follows a tap, and reacts to a mouse pointermove', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      const shell = (fixture.nativeElement as HTMLElement).querySelector('.skip-app-shell') as HTMLElement;
+
+      shell.dispatchEvent(shellEvent('mousemove'));
+      shell.dispatchEvent(shellEvent('pointermove', 'touch'));
+      expect(chrome.pulsePeek).not.toHaveBeenCalled();
+
+      shell.dispatchEvent(shellEvent('pointermove', 'mouse'));
+      expect(chrome.pulsePeek).toHaveBeenCalledTimes(1);
     });
   });
 });
