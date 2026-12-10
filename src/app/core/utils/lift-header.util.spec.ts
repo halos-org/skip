@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { liftHeaderReadout, tackSign } from './lift-header.util';
+import { TACK_DEADBAND_RAD, liftHeaderReadout, nextTack } from './lift-header.util';
 
 const DEG = Math.PI / 180;
 
 /** The readout for a shift and a TWA, both in degrees, as the widget composes them. */
 const readoutFor = (shiftDeg: number, twaDeg: number) => {
-  const tack = tackSign(twaDeg * DEG);
+  const tack = nextTack(twaDeg * DEG, null);
   return liftHeaderReadout(tack === null ? null : shiftDeg * DEG * tack);
 };
 
@@ -43,14 +43,56 @@ describe('lift/header readout', () => {
     expect(liftHeaderReadout(null)).toEqual({ label: 'SHIFT', value: '--' });
   });
 
-  it('reads SHIFT -- for wind dead ahead or dead astern, where there is no tack', () => {
-    expect(tackSign(0)).toBeNull();
-    expect(tackSign(Math.PI)).toBeNull();
-    expect(tackSign(-Math.PI)).toBeNull();
+  it('reads SHIFT -- for wind near dead ahead or dead astern before any tack has been seen', () => {
     expect(readoutFor(5, 0)).toEqual({ label: 'SHIFT', value: '--' });
+    expect(readoutFor(5, 178)).toEqual({ label: 'SHIFT', value: '--' });
+  });
+});
+
+describe('nextTack', () => {
+  const tackAfter = (previous: 1 | -1 | null, ...twasDeg: number[]): 1 | -1 | null =>
+    twasDeg.reduce<1 | -1 | null>((tack, twa) => nextTack(twa * DEG, tack), previous);
+
+  it('is 10° either side of dead ahead and dead astern', () => {
+    expect(TACK_DEADBAND_RAD).toBeCloseTo(10 * DEG, 12);
   });
 
-  it('has no tack for a non-finite TWA', () => {
-    expect(tackSign(Number.NaN)).toBeNull();
+  it('keeps starboard while TWA wobbles across dead astern', () => {
+    expect(tackAfter(1, 179, -179, 179, -179)).toBe(1);
+  });
+
+  it('switches to port once a gybe takes TWA clear of dead astern', () => {
+    expect(tackAfter(1, 175, -160)).toBe(-1);
+  });
+
+  it('keeps port while TWA wobbles across dead ahead', () => {
+    expect(tackAfter(-1, 5, -5)).toBe(-1);
+  });
+
+  it('has no tack for a first sample near dead astern or dead ahead', () => {
+    expect(tackAfter(null, 178)).toBeNull();
+    expect(tackAfter(null, -3)).toBeNull();
+  });
+
+  it('takes a tack at exactly 10° and 170° off the bow, on either side', () => {
+    expect(tackAfter(-1, 10)).toBe(1);
+    expect(tackAfter(-1, 170)).toBe(1);
+    expect(tackAfter(1, -10)).toBe(-1);
+    expect(tackAfter(1, -170)).toBe(-1);
+  });
+
+  it('keeps the tack just inside the deadband', () => {
+    expect(tackAfter(-1, 9.9)).toBe(-1);
+    expect(tackAfter(-1, 170.1)).toBe(-1);
+  });
+
+  it('reads a wrapped 0..2π angle past 180° as port', () => {
+    expect(tackAfter(1, 315)).toBe(-1);
+    expect(tackAfter(1, 181)).toBe(1);
+  });
+
+  it('keeps the tack on a non-finite TWA', () => {
+    expect(nextTack(Number.NaN, 1)).toBe(1);
+    expect(nextTack(Number.NaN, null)).toBeNull();
   });
 });

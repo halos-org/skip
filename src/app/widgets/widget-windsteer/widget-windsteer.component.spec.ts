@@ -1800,6 +1800,34 @@ describe('WidgetWindComponent lift/header readout (#626)', () => {
     expect(liftAngle()).toBeCloseTo(3 * DEG, 9);
   });
 
+  it('holds the tack while TWA wobbles across dead astern, and changes it on a clear gybe', () => {
+    feed('windShift', 4 * DEG);
+    feed('trueWindAngle', 150 * DEG);
+    feed('trueWindAngle', -179 * DEG);
+    expect(liftAngle()).toBeCloseTo(4 * DEG, 9);
+    feed('trueWindAngle', 179 * DEG);
+    expect(liftAngle()).toBeCloseTo(4 * DEG, 9);
+    feed('trueWindAngle', -160 * DEG);
+    expect(liftAngle()).toBeCloseTo(-4 * DEG, 9);
+  });
+
+  it('has no lift on a run until the boat has been on a tack', () => {
+    feed('windShift', 4 * DEG);
+    feed('trueWindAngle', 178 * DEG);
+    expect(liftAngle()).toBeNull();
+    feed('trueWindAngle', 165 * DEG);
+    expect(liftAngle()).toBeCloseTo(4 * DEG, 9);
+  });
+
+  it('keeps the last tack through a TWA lapse, and shows it again once TWA is fresh near dead astern', () => {
+    feed('trueWindAngle', 45 * DEG);
+    vi.advanceTimersByTime(TTL_MS + 1);
+    feed('windShift', 4 * DEG);
+    expect(liftAngle()).toBeNull();
+    feed('trueWindAngle', 179 * DEG);
+    expect(liftAngle()).toBeCloseTo(4 * DEG, 9);
+  });
+
   it('loses the lift when the TWA goes stale', () => {
     feed('trueWindAngle', 45 * DEG);
     feed('windShift', 4 * DEG);

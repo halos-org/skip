@@ -12,7 +12,7 @@ import { OverlayPoint, OverlayScale, POLAR_PATH_KEYS, normalizeRadians, polarCur
 import { presentationValue } from '../../core/utils/si-presentation.util';
 import { NorthReference, northReferenceOfPath, toNorthReference } from '../../core/utils/north-reference.util';
 import { PolarResult, PolarTargets } from '../../core/utils/polar-engine.util';
-import { tackSign } from '../../core/utils/lift-header.util';
+import { nextTack } from '../../core/utils/lift-header.util';
 
 // Default rolling window (seconds) for the wind shift traces; the single
 // source of truth for both the default config and the missing-value fallback.
@@ -356,7 +356,8 @@ export class WidgetWindComponent implements OnDestroy {
   protected rudderAngle = signal<number | null>(null);
   // The bearing's own freshness gates only the overlay mode; the waypoint marker keeps its own rule.
   private waypointFresh = signal(false);
-  // Signed wind shift, rad, positive a veer; the tack of the raw boat-relative TWA signs it.
+  // Signed wind shift, rad, positive a veer; the tack of the raw boat-relative TWA signs it. The tack
+  // holds through a TWA lapse: liftAngle is already null while TWA is stale.
   private windShiftRegistered = false;
   private windShift = signal(0);
   private windShiftFresh = signal(false);
@@ -700,7 +701,7 @@ export class WidgetWindComponent implements OnDestroy {
     if (raw == null || !Number.isFinite(raw)) return;   // freeze; the TTL timer hides after lapse
     this.lastRawTrueWindAngle = raw;
     this.markFresh('twa', this.trueWindFresh);
-    this.trueWindTack.set(tackSign(raw));
+    this.trueWindTack.set(nextTack(raw, this.trueWindTack()));
     const next = normalizeRadians(this.computeTrueWindBase(raw));
     if (!this.hasTWA || radianDelta(this.trueWindAngle(), next) >= ANGLE_DEDUP_RAD) {
       this.trueWindAngle.set(next); this.hasTWA = true;
