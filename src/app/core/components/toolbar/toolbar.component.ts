@@ -82,7 +82,7 @@ export class ToolbarComponent implements OnDestroy {
   /** Reveals the toolbar once the cursor dwells in the top peek band, on a hover-capable pointer. */
   private readonly onDocumentPointerMove = (event: PointerEvent): void => {
     if (this.pinned()) return; // nothing to reveal
-    if (event.pointerType === 'touch') return; // touch has no hover; the tap-the-peek-strip path stays
+    if (event.pointerType === 'touch') return; // touch has no hover; it reveals by swiping down
     const inZone = event.clientY <= PEEK_HOTZONE_PX;
     if (inZone && !this.inPeekZone && !this.chrome.revealed()) {
       this.armHoverDwell();
@@ -95,7 +95,8 @@ export class ToolbarComponent implements OnDestroy {
   constructor() {
     // Passive so it never blocks scrolling; a document listener sees moves over the peek band even
     // though the strip is pointer-events:none until it peeks. Hover-reveal is gated per-event on a
-    // hover-capable pointer, leaving the tap-the-peek-strip path for touch.
+    // hover-capable pointer; touch reveals by swiping down, and taps the strip only while a layout
+    // edit keeps it visible.
     document.addEventListener('pointermove', this.onDocumentPointerMove, { passive: true });
   }
 
