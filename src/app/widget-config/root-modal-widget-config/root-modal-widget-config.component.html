@@ -421,6 +421,14 @@
                   Drift
                 </mat-checkbox>
               }
+              @if ((widgetConfig?.liftHeaderEnable !== undefined)) {
+                <mat-checkbox name="liftHeaderEnable" formControlName="liftHeaderEnable">
+                  Lift / Header
+                </mat-checkbox>
+                @if (liftHeaderHint(); as hint) {
+                  <div class="lift-header-hint options-grid-span2" role="status" aria-live="polite">{{ hint }}</div>
+                }
+              }
               @if ((widgetConfig?.rudderEnable !== undefined)) {
                 <mat-checkbox name="rudderEnable" formControlName="rudderEnable">
                   Rudder Angle

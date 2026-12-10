@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angula
 import { AbstractControl, UntypedFormGroup, UntypedFormControl, FormControl, FormGroup, Validators, UntypedFormBuilder, UntypedFormArray, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, merge, take } from 'rxjs';
+import { EMPTY, Observable, distinctUntilChanged, filter, map, merge, of, startWith, switchMap, take } from 'rxjs';
 import { cloneDeep, get, has, set } from 'lodash-es';
 
 import { MatButtonModule } from '@angular/material/button';
@@ -132,6 +132,9 @@ export class RootModalWidgetConfigComponent implements OnInit {
     return `The Signal K server has not sent ${list}, so the overlay stays hidden.`;
   });
 
+  /** While Lift / Header is checked and its shift path has never had a value, where the data comes from. */
+  protected readonly liftHeaderHint = signal<string | null>(null);
+
   ngOnInit() {
     // Defensive guard: if dialog opened without required data, close early to avoid runtime errors.
     if (!this.widgetConfig) {
@@ -148,6 +151,7 @@ export class RootModalWidgetConfigComponent implements OnInit {
     this.followSiUnitSources();
     this.setupWindsteerControlState();
     if (this.widgetConfig.polarOverlayEnable !== undefined) this.watchPolarOverlay();
+    if (this.widgetConfig.liftHeaderEnable !== undefined) this.watchWindShift();
     this.formMaster.statusChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.saveDisabled.set(this.formMaster.invalid));
@@ -211,6 +215,46 @@ export class RootModalWidgetConfigComponent implements OnInit {
         .pipe(filter(update => update.data.value != null), take(1), takeUntilDestroyed(this.destroyRef))
         .subscribe(() => this.receivedPolarOverlayPaths.update(received => new Set(received).add(path)));
     }
+  }
+
+  /**
+   * Watches the shift path chosen in the form while Lift / Header is checked. As for the polar
+   * overlay, the first replayed value is the path's cached one, so only a path that has never had a
+   * value gets the hint.
+   */
+  private watchWindShift(): void {
+    const enabled = this.configControl('liftHeaderEnable');
+    const path = this.formMaster.get(['paths', 'windShift', 'path']);
+    const source = this.formMaster.get(['paths', 'windShift', 'source']);
+    if (!enabled || !path) return;
+    merge(enabled.valueChanges, path.valueChanges, source?.valueChanges ?? EMPTY)
+      .pipe(
+        startWith(null),
+        map(() => {
+          const chosen = typeof path.value === 'string' ? path.value.trim() : '';
+          if (enabled.value !== true || chosen === '') return null;
+          const from = typeof source?.value === 'string' ? source.value.trim() : '';
+          return { path: chosen, source: from || 'default' };
+        }),
+        distinctUntilChanged((a, b) => a?.path === b?.path && a?.source === b?.source),
+        switchMap(watched => watched ? this.windShiftHint(watched.path, watched.source) : of(null)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(hint => this.liftHeaderHint.set(hint));
+  }
+
+  private windShiftHint(path: string, source: string): Observable<string | null> {
+    return new Observable<string | null>(subscriber => {
+      const { data$, release } = this.data.acquirePath(path, source);
+      subscriber.next(`No wind-shift data on ${path.replace(/^self\./, '')}. Provided by the Advanced Wind plugin with its Wind Shift step enabled.`);
+      const received = data$
+        .pipe(filter(update => update.data.value != null), take(1))
+        .subscribe(() => subscriber.next(null));
+      return () => {
+        received.unsubscribe();
+        release();
+      };
+    });
   }
 
   // Helper to ensure we only treat plain object literals as nested groups and not arrays, dates, etc.

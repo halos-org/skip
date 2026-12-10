@@ -41,8 +41,9 @@
   flex-grow: 1;
 }
 
-// Why the Wind Steer polar overlay cannot draw; styled like the video setup's plugin banner.
-.polar-overlay-hint {
+// Why a Wind Steer polar overlay or lift/header readout lacks data; styled like the video setup's plugin banner.
+.polar-overlay-hint,
+.lift-header-hint {
   padding: 10px 12px;
   border-radius: 8px;
   font-size: 0.85rem;
