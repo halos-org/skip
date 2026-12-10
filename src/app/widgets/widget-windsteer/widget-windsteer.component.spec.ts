@@ -1679,3 +1679,179 @@ describe('WidgetWindComponent stored config without magnetic variation (#634)', 
     expect(paths?.['headingPath'].path).toBe('self.navigation.headingMagnetic');
   });
 });
+
+describe('WidgetWindComponent lift/header readout (#626)', () => {
+  const TTL_MS = 5000;
+  const SHIFT_PATH = 'self.environment.wind.directionTrue.trend.shift';
+  let component: WidgetWindComponent;
+  let options: WritableSignal<IWidgetSvcConfig | undefined>;
+  let callbacks: Map<string, (u: IPathUpdate) => void>;
+  let unobserved: string[];
+
+  const makeConfig = (overrides: Partial<IWidgetSvcConfig> = {}): IWidgetSvcConfig => ({
+    ...WidgetWindComponent.DEFAULT_CONFIG,
+    windSectorEnable: false,
+    polarOverlayEnable: false,
+    closeHauledAngleFromPolar: false,
+    liftHeaderEnable: true,
+    ...overrides
+  });
+  const update = (value: number | null): IPathUpdate => ({ data: { value, timestamp: null }, state: 'normal' });
+  const feed = (key: string, value: number | null): void => {
+    const callback = callbacks.get(key);
+    if (!callback) throw new Error(`${key} is not observed`);
+    callback(update(value));
+  };
+  const liftAngle = (): number | null => (component as unknown as { liftAngle: () => number | null }).liftAngle();
+  const reconfigure = (config: IWidgetSvcConfig): void => {
+    options.set(config);
+    TestBed.tick();
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    options = signal<IWidgetSvcConfig | undefined>(makeConfig());
+    callbacks = new Map<string, (u: IPathUpdate) => void>();
+    unobserved = [];
+    const streamsMock = {
+      observe: (pathName: string, next: (u: IPathUpdate) => void) => { callbacks.set(pathName, next); },
+      unobserve: (pathName: string) => { unobserved.push(pathName); callbacks.delete(pathName); }
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: WidgetRuntimeDirective, useValue: { options } },
+        { provide: WidgetStreamsDirective, useValue: streamsMock },
+        { provide: UnitsService, useValue: unitsServiceStub }
+      ]
+    });
+    component = TestBed.runInInjectionContext(() => new WidgetWindComponent());
+    TestBed.tick();
+  });
+
+  afterEach(() => {
+    component.ngOnDestroy();
+    vi.useRealTimers();
+  });
+
+  it('defaults the option off and declares a configurable rad slot on the Advanced Wind shift path', () => {
+    expect(WidgetWindComponent.DEFAULT_CONFIG.liftHeaderEnable).toBe(false);
+    const paths = WidgetWindComponent.DEFAULT_CONFIG.paths as Record<string, IWidgetPath>;
+    expect(paths['windShift']).toMatchObject({
+      description: 'Wind Shift', path: SHIFT_PATH, pathType: 'number', isPathConfigurable: true,
+      pathRequired: false, pathSkUnitsFilter: 'rad'
+    });
+  });
+
+  it('fills the option and the slot from the defaults for a saved config that predates them', () => {
+    const saved = structuredClone(WidgetWindComponent.DEFAULT_CONFIG);
+    delete saved.liftHeaderEnable;
+    delete (saved.paths as Record<string, IWidgetPath>)['windShift'];
+    const runtime = TestBed.runInInjectionContext(() => new WidgetRuntimeDirective());
+    runtime.initialize(WidgetWindComponent.DEFAULT_CONFIG, saved);
+    expect(runtime.options()?.liftHeaderEnable).toBe(false);
+    expect((runtime.options()?.paths as Record<string, IWidgetPath>)['windShift'].path).toBe(SHIFT_PATH);
+  });
+
+  it('keeps a user-chosen shift path through the defaults merge', () => {
+    const saved = structuredClone(WidgetWindComponent.DEFAULT_CONFIG);
+    (saved.paths as Record<string, IWidgetPath>)['windShift'].path = 'self.environment.wind.shift';
+    const runtime = TestBed.runInInjectionContext(() => new WidgetRuntimeDirective());
+    runtime.initialize(WidgetWindComponent.DEFAULT_CONFIG, saved);
+    expect((runtime.options()?.paths as Record<string, IWidgetPath>)['windShift'].path).toBe('self.environment.wind.shift');
+  });
+
+  it('with the option off, does not observe the shift slot and has no lift', () => {
+    reconfigure(makeConfig({ liftHeaderEnable: false }));
+    expect(callbacks.has('windShift')).toBe(false);
+    expect(liftAngle()).toBeNull();
+  });
+
+  it('has no lift before the first shift sample', () => {
+    feed('trueWindAngle', 45 * DEG);
+    expect(liftAngle()).toBeNull();
+  });
+
+  it('turns a veer into a lift on starboard and a header on port', () => {
+    feed('windShift', 4 * DEG);
+    feed('trueWindAngle', 45 * DEG);
+    expect(liftAngle()).toBeCloseTo(4 * DEG, 9);
+    feed('trueWindAngle', -45 * DEG);
+    expect(liftAngle()).toBeCloseTo(-4 * DEG, 9);
+    feed('windShift', -6 * DEG);
+    expect(liftAngle()).toBeCloseTo(6 * DEG, 9);
+  });
+
+  it('takes the tack from the boat-relative TWA in compass mode, not from the dial direction', () => {
+    reconfigure(makeConfig({ compassModeEnabled: true }));
+    feed('headingPath', 90 * DEG);
+    feed('trueWindAngle', -45 * DEG);  // port tack; heading + TWA would read 45° on the dial
+    feed('windShift', 4 * DEG);
+    expect(liftAngle()).toBeCloseTo(-4 * DEG, 9);
+  });
+
+  it('loses the lift when the shift goes stale, and regains it on a new sample', () => {
+    feed('trueWindAngle', 45 * DEG);
+    feed('windShift', 4 * DEG);
+    vi.advanceTimersByTime(TTL_MS / 2);
+    feed('trueWindAngle', 45 * DEG);
+    vi.advanceTimersByTime(TTL_MS / 2 + 1);
+    expect(liftAngle()).toBeNull();
+    feed('windShift', 3 * DEG);
+    expect(liftAngle()).toBeCloseTo(3 * DEG, 9);
+  });
+
+  it('holds the tack while TWA wobbles across dead astern, and changes it on a clear gybe', () => {
+    feed('windShift', 4 * DEG);
+    feed('trueWindAngle', 150 * DEG);
+    feed('trueWindAngle', -179 * DEG);
+    expect(liftAngle()).toBeCloseTo(4 * DEG, 9);
+    feed('trueWindAngle', 179 * DEG);
+    expect(liftAngle()).toBeCloseTo(4 * DEG, 9);
+    feed('trueWindAngle', -160 * DEG);
+    expect(liftAngle()).toBeCloseTo(-4 * DEG, 9);
+  });
+
+  it('has no lift on a run until the boat has been on a tack', () => {
+    feed('windShift', 4 * DEG);
+    feed('trueWindAngle', 178 * DEG);
+    expect(liftAngle()).toBeNull();
+    feed('trueWindAngle', 165 * DEG);
+    expect(liftAngle()).toBeCloseTo(4 * DEG, 9);
+  });
+
+  it('keeps the last tack through a TWA lapse, and shows it again once TWA is fresh near dead astern', () => {
+    feed('trueWindAngle', 45 * DEG);
+    vi.advanceTimersByTime(TTL_MS + 1);
+    feed('windShift', 4 * DEG);
+    expect(liftAngle()).toBeNull();
+    feed('trueWindAngle', 179 * DEG);
+    expect(liftAngle()).toBeCloseTo(4 * DEG, 9);
+  });
+
+  it('loses the lift when the TWA goes stale', () => {
+    feed('trueWindAngle', 45 * DEG);
+    feed('windShift', 4 * DEG);
+    vi.advanceTimersByTime(TTL_MS / 2);
+    feed('windShift', 4 * DEG);
+    vi.advanceTimersByTime(TTL_MS / 2 + 1);
+    expect(liftAngle()).toBeNull();
+  });
+
+  it('ignores a null shift sample without refreshing it', () => {
+    feed('trueWindAngle', 45 * DEG);
+    feed('windShift', null);
+    expect(liftAngle()).toBeNull();
+  });
+
+  it('releases the slot when the option is turned off, and waits for a fresh sample when it is back on', () => {
+    feed('trueWindAngle', 45 * DEG);
+    feed('windShift', 4 * DEG);
+    reconfigure(makeConfig({ liftHeaderEnable: false }));
+    expect(unobserved).toContain('windShift');
+    expect(liftAngle()).toBeNull();
+    reconfigure(makeConfig());
+    expect(liftAngle()).toBeNull();
+    feed('windShift', 2 * DEG);
+    expect(liftAngle()).toBeCloseTo(2 * DEG, 9);
+  });
+});

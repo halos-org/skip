@@ -4,6 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { OverlayPoint, interpolateOverlay, vmcEdgeRuns } from '../../core/utils/polar-overlay.util';
 import { toDegrees } from '../../core/utils/si-presentation.util';
 import { DEFAULT_WIDGET_UPDATE_INTERVAL_MS } from '../../core/interfaces/widgets-interface';
+import { liftHeaderReadout } from '../../core/utils/lift-header.util';
 
 /** Polar overlay state the parent resolves: hidden, the polar curve, or the VMC curve. */
 export type PolarOverlayMode = 'hidden' | 'polar' | 'vmc';
@@ -151,6 +152,10 @@ export class SvgWindsteerComponent implements OnDestroy {
   protected readonly driftSet = input<number | undefined>(undefined);
   protected readonly driftFlow = input<number | undefined>(undefined);
   protected readonly driftUnit = input<string>('');
+  protected readonly liftHeaderEnabled = input<boolean>(false);
+  /** The tack-relative wind shift, rad, positive a lift; null while the shift or the tack is unknown. */
+  protected readonly liftAngle = input<number | null>(null);
+  protected readonly liftHeader = computed(() => liftHeaderReadout(this.liftAngle()));
   protected readonly waypointAngle = input<number | undefined>(undefined);
   protected readonly waypointEnabled = input.required<boolean>();
   /** The true wind samples of the last `windTraceSeconds`, oldest first. */

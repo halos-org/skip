@@ -677,6 +677,58 @@ describe('SvgWindsteerComponent', () => {
         }
     });
 
+    describe('lift/header readout', () => {
+        const DEG = Math.PI / 180;
+        const liftLayer = (): SVGGElement | null => fixture.nativeElement.querySelector('#layerLiftHeader');
+        const text = (id: string): string => (fixture.nativeElement.querySelector(`#${id}`) as SVGTextElement).textContent!.trim();
+
+        it('draws nothing with the option off, even with a shift', () => {
+            setRequiredInputs({ liftHeaderEnabled: false, liftAngle: 4 * DEG });
+            fixture.detectChanges();
+            expect(liftLayer()).toBeNull();
+        });
+
+        it('reads SHIFT -- with the option on and no fresh shift', () => {
+            setRequiredInputs({ liftHeaderEnabled: true, liftAngle: null });
+            fixture.detectChanges();
+            expect(text('liftHeaderLabel')).toBe('SHIFT');
+            expect(text('liftHeaderValue')).toBe('--');
+        });
+
+        it('reads LIFT and HEADER with their signed whole degrees', () => {
+            setRequiredInputs({ liftHeaderEnabled: true, liftAngle: 4 * DEG });
+            fixture.detectChanges();
+            expect(text('liftHeaderLabel')).toBe('LIFT');
+            expect(text('liftHeaderValue')).toBe('+4°');
+
+            setRequiredInputs({ liftHeaderEnabled: true, liftAngle: -6 * DEG });
+            fixture.detectChanges();
+            expect(text('liftHeaderLabel')).toBe('HEADER');
+            expect(text('liftHeaderValue')).toBe('−6°');
+        });
+
+        it('stays shown with compass mode off, unlike the drift readout', () => {
+            setRequiredInputs({ liftHeaderEnabled: true, liftAngle: 4 * DEG, compassModeEnabled: false });
+            fixture.detectChanges();
+            expect(liftLayer()).not.toBeNull();
+        });
+
+        it('mirrors the drift readout into the bottom-left corner with its classes and sizes', () => {
+            setRequiredInputs({ liftHeaderEnabled: true, liftAngle: 4 * DEG });
+            fixture.detectChanges();
+            const VIEWBOX_SIZE = 1000;
+            const pairs: [string, string][] = [['liftHeaderLabel', 'driftLabel'], ['liftHeaderValue', 'driftValue']];
+            for (const [lift, drift] of pairs) {
+                const l = fixture.nativeElement.querySelector(`#${lift}`) as SVGTextElement;
+                const d = fixture.nativeElement.querySelector(`#${drift}`) as SVGTextElement;
+                expect(parseFloat(l.getAttribute('x')!)).toBeCloseTo(VIEWBOX_SIZE - parseFloat(d.getAttribute('x')!), 0);
+                expect(l.getAttribute('y')).toBe(d.getAttribute('y'));
+                expect(l.getAttribute('class')).toBe(d.getAttribute('class'));
+                expect(l.style.fontSize).toBe(d.style.fontSize);
+            }
+        });
+    });
+
     it('centres the set arrow pivot on the drift value', () => {
         setRequiredInputs({ driftFlow: 1.0, driftSet: 90, compassHeading: 0 });
         fixture.detectChanges();

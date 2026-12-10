@@ -402,6 +402,8 @@ export interface IWidgetSvcConfig {
   courseOverGroundEnable?: boolean;
   /** Used by wind Widget: enable/disable current UI feature */
   driftEnable?: boolean;
+  /** Used by wind Widget: show the lift/header readout, the wind shift on the windShift path signed by the tack */
+  liftHeaderEnable?: boolean;
   /** Used by Wind Trends widget: which wind the graph shows. 'true' pairs the direction slot's
    *  chosen north reference with true wind speed; 'apparent' graphs the bow-relative apparent angle
    *  against apparent wind speed, and the north reference does not apply. */

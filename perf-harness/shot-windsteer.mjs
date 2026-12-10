@@ -9,6 +9,12 @@
  *   node shot-windsteer.mjs --public ../public --label near-zero --drift 0.058
  *   node shot-windsteer.mjs --public /path/to/main/public --label before --out /tmp/shots
  *   node shot-windsteer.mjs --public ../public --label after --overlay polar,vmc,vmc-ahead
+ *   node shot-windsteer.mjs --public ../public --label lift --shift 4
+ *
+ * --shift turns on the lift/header readout (#626) and streams that wind shift in degrees on
+ * environment.wind.directionTrue.trend.shift, as Advanced Wind publishes it; the true wind is on
+ * starboard, so a positive shift reads LIFT and a negative one HEADER. --shift none turns the
+ * readout on with no shift streamed, for SHIFT --.
  *
  * --overlay picks one or more boat states (comma-separated, default none):
  *   none       overlay off, the waypoint 45° off the bow (#637: the corner current readout).
@@ -53,6 +59,9 @@ const outDir = arg('out', join(HERE, 'results', 'shots', 'windsteer'));
 const port = numArg('port', '4432');
 const driftKn = numArg('drift', '0.8');
 const setRelDeg = numArg('set-rel', '90');
+const shiftArg = arg('shift', undefined);
+const liftHeaderEnable = shiftArg === undefined ? undefined : true;
+const shiftDeg = shiftArg === undefined || shiftArg === 'none' ? undefined : numArg('shift', '0');
 // The dashboard grid is 24x24 over the viewport, so a 24-cell tile fills it and a 6-cell tile is ~220 px.
 const VIEWPORT = { width: 900, height: 900 };
 const SIZES = { large: 24, small: 6 };
@@ -74,6 +83,7 @@ const VALUES = {
   'environment.current.setTrue': rad(HEADING_DEG + setRelDeg),
   // Hard over to starboard: the arc reaches its end nearest the corner readout.
   'steering.rudderAngle': rad(35),
+  ...(shiftDeg === undefined ? {} : { 'environment.wind.directionTrue.trend.shift': rad(shiftDeg) }),
 };
 const knots = { units: 'm/s', displayUnits: { category: 'speed', targetUnit: 'kn', formula: 'value * 1.94384', inverseFormula: 'value / 1.94384', symbol: 'kn', displayFormat: '0.0' } };
 
@@ -117,7 +127,7 @@ for (const overlay of overlays) {
 
   for (const [theme, { themeName, app, mode }] of Object.entries(THEMES)) {
     const dashboards = Object.values(SIZES).flatMap((cells) =>
-      buildDashboards([windsteerWidget({ w: cells, h: cells, polarOverlayEnable: state.polarOverlayEnable })]));
+      buildDashboards([windsteerWidget({ w: cells, h: cells, polarOverlayEnable: state.polarOverlayEnable, liftHeaderEnable })]));
     server.setConfigDocument(serverConfigDocument({ dashboards, app, themeName }));
     const values = { ...stateValues, 'environment.mode': mode };
     server.setControl({

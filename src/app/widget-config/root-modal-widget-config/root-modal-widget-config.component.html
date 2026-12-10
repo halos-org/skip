@@ -439,6 +439,14 @@
                   <div class="polar-overlay-hint options-grid-span2" role="status" aria-live="polite">{{ hint }}</div>
                 }
               }
+              @if ((widgetConfig?.liftHeaderEnable !== undefined)) {
+                <mat-checkbox name="liftHeaderEnable" formControlName="liftHeaderEnable">
+                  Lift / Header
+                </mat-checkbox>
+                @if (liftHeaderHint(); as hint) {
+                  <div class="lift-header-hint options-grid-span2" role="status" aria-live="polite">{{ hint }}</div>
+                }
+              }
               @if ((widgetConfig?.minValue !== undefined) &&
                 !formMaster.get('displayScale')) {
                 <mat-form-field>

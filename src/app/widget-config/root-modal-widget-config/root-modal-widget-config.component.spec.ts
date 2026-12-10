@@ -853,6 +853,100 @@ describe('ModalWidgetComponent polar overlay status', () => {
     fixture.destroy();
     expect(released.sort()).toEqual([TWS, WATER_TWA, STW].sort());
   });
+
+  describe('lift/header (#626)', () => {
+    const SHIFT = 'self.environment.wind.directionTrue.trend.shift';
+    const NO_DATA = 'No wind-shift data on environment.wind.directionTrue.trend.shift. Provided by the Advanced Wind plugin with its Wind Shift step enabled.';
+    const liftHint = (fixture: ComponentFixture<RootModalWidgetConfigComponent>): string | null => {
+      fixture.detectChanges();
+      return (fixture.nativeElement.querySelector('.lift-header-hint') as HTMLElement | null)?.textContent?.trim() ?? null;
+    };
+    const checked = (on: boolean): IWidgetSvcConfig => ({ ...windsteer(), liftHeaderEnable: on });
+    const control = (fixture: ComponentFixture<RootModalWidgetConfigComponent>, keys: string[]) => {
+      const found = fixture.componentInstance.formMaster.get(keys);
+      if (!found) throw new Error(`${keys.join('.')} has no control`);
+      return found;
+    };
+
+    it('offers the checkbox for Wind Steer, labelled Lift / Header, and saves it', () => {
+      const fixture = open(checked(false));
+      const box = fixture.nativeElement.querySelector('mat-checkbox[name="liftHeaderEnable"]') as HTMLElement | null;
+      expect(box?.textContent?.trim()).toBe('Lift / Header');
+      control(fixture, ['liftHeaderEnable']).setValue(true);
+      fixture.componentInstance.submitConfig();
+      const close = TestBed.inject(MatDialogRef).close as ReturnType<typeof vi.fn>;
+      expect((close.mock.calls[0][0] as IWidgetSvcConfig).liftHeaderEnable).toBe(true);
+    });
+
+    it('places the checkbox and its hint after Polar Overlay and its hint, so neither hint moves another control', () => {
+      polar.status.set({ kind: 'fetch-failed', cause: 401 });
+      polar.message.set('Sign in to read the active polar.');
+      const fixture = open(checked(true));
+      fixture.detectChanges();
+      const order = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll(
+        'mat-checkbox[name="polarOverlayEnable"], .polar-overlay-hint, mat-checkbox[name="liftHeaderEnable"], .lift-header-hint'
+      )).map(element => element.getAttribute('name') ?? element.className.split(' ')[0]);
+      expect(order).toEqual(['polarOverlayEnable', 'polar-overlay-hint', 'liftHeaderEnable', 'lift-header-hint']);
+      const lift = fixture.nativeElement.querySelector('.lift-header-hint') as HTMLElement;
+      expect(lift.nextElementSibling).toBeNull();
+    });
+
+    it('releases the shift path when the dialog closes with the box checked', () => {
+      const fixture = open(checked(true));
+      expect(liftHint(fixture)).toBe(NO_DATA);
+      fixture.destroy();
+      expect(released).toContain(SHIFT);
+    });
+
+    it('offers no checkbox for a widget without the option', () => {
+      const fixture = open({ ...structuredClone(WidgetRacesteerComponent.DEFAULT_CONFIG), widgetName: 'Race Steer' } as IWidgetSvcConfig);
+      expect(fixture.nativeElement.querySelector('mat-checkbox[name="liftHeaderEnable"]')).toBeNull();
+    });
+
+    it('shows no hint and watches nothing while unchecked', () => {
+      const fixture = open(checked(false));
+      expect(liftHint(fixture)).toBeNull();
+      expect(acquired).not.toContain(SHIFT);
+    });
+
+    it('shows the hint while checked and the shift path has no value', () => {
+      const fixture = open(checked(true));
+      expect(liftHint(fixture)).toBe(NO_DATA);
+    });
+
+    it('shows no hint while checked when the path has a cached value', () => {
+      stream(SHIFT).next(update(0.05));
+      const fixture = open(checked(true));
+      expect(liftHint(fixture)).toBeNull();
+    });
+
+    it('shows the hint on checking the box, and clears it when a value arrives', () => {
+      const fixture = open(checked(false));
+      control(fixture, ['liftHeaderEnable']).setValue(true);
+      expect(liftHint(fixture)).toBe(NO_DATA);
+      stream(SHIFT).next(update(-0.02));
+      expect(liftHint(fixture)).toBeNull();
+    });
+
+    it('hides the hint and releases the path on unchecking', () => {
+      const fixture = open(checked(true));
+      control(fixture, ['liftHeaderEnable']).setValue(false);
+      expect(liftHint(fixture)).toBeNull();
+      expect(released).toContain(SHIFT);
+    });
+
+    it('follows the path chosen in the form, with its source', () => {
+      const OTHER = 'self.environment.wind.shift';
+      stream(SHIFT).next(update(0.05));
+      const fixture = open(checked(true));
+      expect(liftHint(fixture)).toBeNull();
+      control(fixture, ['paths', 'windShift', 'source']).setValue('advancedwind');
+      control(fixture, ['paths', 'windShift', 'path']).setValue(OTHER);
+      expect(liftHint(fixture)).toBe('No wind-shift data on environment.wind.shift. Provided by the Advanced Wind plugin with its Wind Shift step enabled.');
+      expect(acquiredSources.get(OTHER)).toBe('advancedwind');
+      expect(released).toContain(SHIFT);
+    });
+  });
 });
 
 describe('ModalWidgetComponent scale bounds stored in SI', () => {
