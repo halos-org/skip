@@ -681,6 +681,22 @@
       id="driftUnit">{{ driftUnit() }}</text>
     }
   </g>
+  @if (liftHeaderEnabled()) {
+  <g id="layerLiftHeader">
+    <text
+      class="drift-label drift-halo"
+      style="font-weight:bold;font-size:34.6667px;font-family:Roboto;text-anchor:middle"
+      x="94.74103"
+      y="873.7"
+      id="liftHeaderLabel">{{ liftHeader().label }}</text>
+    <text
+      class="drift drift-halo"
+      style="font-weight:bold;font-size:66.6667px;font-family:Roboto;text-anchor:middle"
+      x="96"
+      y="935.7"
+      id="liftHeaderValue">{{ liftHeader().value }}</text>
+  </g>
+  }
   <g id="layerIndicators"
     style="display:inline">
     <g #cogIndicator
