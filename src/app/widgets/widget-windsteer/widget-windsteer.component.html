@@ -37,6 +37,8 @@
   [appWindSpeedFresh]="appWindSpeedFresh()"
   [trueWindSpeedFresh]="trueWindSpeedFresh()"
   [driftFresh]="driftFresh()"
+  [liftHeaderEnabled]="runtime.options()?.liftHeaderEnable ?? false"
+  [liftAngle]="liftAngle()"
   [setShown]="setShown()"
   [polarOverlayMode]="overlayMode()"
   [polarCurve]="polarCurvePoints()"

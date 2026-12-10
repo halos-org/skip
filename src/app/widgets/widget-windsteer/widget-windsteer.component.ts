@@ -12,6 +12,7 @@ import { OverlayPoint, OverlayScale, POLAR_PATH_KEYS, normalizeRadians, polarCur
 import { presentationValue } from '../../core/utils/si-presentation.util';
 import { NorthReference, northReferenceOfPath, toNorthReference } from '../../core/utils/north-reference.util';
 import { PolarResult, PolarTargets } from '../../core/utils/polar-engine.util';
+import { tackSign } from '../../core/utils/lift-header.util';
 
 // Default rolling window (seconds) for the wind shift traces; the single
 // source of truth for both the default config and the missing-value fallback.
@@ -239,6 +240,18 @@ export class WidgetWindComponent implements OnDestroy {
         convertUnitTo: 'm/s',
         showConvertUnitTo: false
       },
+      windShift: {
+        description: 'Wind Shift',
+        path: 'self.environment.wind.directionTrue.trend.shift',
+        source: 'default',
+        pathType: 'number',
+        isPathConfigurable: true,
+        pathRequired: false,
+        showPathSkUnitsFilter: false,
+        pathSkUnitsFilter: 'rad',
+        convertUnitTo: 'deg',
+        showConvertUnitTo: false
+      },
       rudderAngle: {
         description: 'Rudder Angle',
         path: 'self.steering.rudderAngle',
@@ -262,6 +275,7 @@ export class WidgetWindComponent implements OnDestroy {
     waypointEnable: true,
     courseOverGroundEnable: true,
     driftEnable: true,
+    liftHeaderEnable: false,
     awsEnable: true,
     twsEnable: true,
     twaEnable: true,
@@ -342,6 +356,17 @@ export class WidgetWindComponent implements OnDestroy {
   protected rudderAngle = signal<number | null>(null);
   // The bearing's own freshness gates only the overlay mode; the waypoint marker keeps its own rule.
   private waypointFresh = signal(false);
+  // Signed wind shift, rad, positive a veer; the tack of the raw boat-relative TWA signs it.
+  private windShiftRegistered = false;
+  private windShift = signal(0);
+  private windShiftFresh = signal(false);
+  private trueWindTack = signal<1 | -1 | null>(null);
+  /** The tack-relative shift, rad, positive a lift; null without a fresh shift and a fresh TWA on a tack. */
+  protected liftAngle = computed<number | null>(() => {
+    if (!this.runtime.options()?.liftHeaderEnable || !this.windShiftFresh() || !this.trueWindFresh()) return null;
+    const tack = this.trueWindTack();
+    return tack === null ? null : this.windShift() * tack;
+  });
 
   // The dial turns by the last heading sample, so its north is the reference of the path that sent
   // it. After a re-point that sample still belongs to the old path until the new one reports, so
@@ -631,6 +656,12 @@ export class WidgetWindComponent implements OnDestroy {
     polarTrueWindAngle: { onUpdate: this.onOverlayTwa, fresh: this.overlayTwaFresh, reset: () => { this.hasOverlayTwa = false; } },
     polarSpeedThroughWater: { onUpdate: this.onOverlayStw, fresh: this.overlayStwFresh, reset: () => { this.hasOverlayStw = false; } }
   };
+  private onWindShift = (u: IPathUpdate) => {
+    const raw = u.data.value;
+    if (raw == null || !Number.isFinite(raw)) return;
+    this.markFresh('windShift', this.windShiftFresh);
+    this.windShift.set(raw);
+  };
   private onRudderUpdate = (u: IPathUpdate) => {
     // A non-finite or absent value hides the bar; a real 0 keeps it present but draws nothing.
     // Cache the raw value so a live invertRudder toggle can re-sign it without a new sample.
@@ -669,6 +700,7 @@ export class WidgetWindComponent implements OnDestroy {
     if (raw == null || !Number.isFinite(raw)) return;   // freeze; the TTL timer hides after lapse
     this.lastRawTrueWindAngle = raw;
     this.markFresh('twa', this.trueWindFresh);
+    this.trueWindTack.set(tackSign(raw));
     const next = normalizeRadians(this.computeTrueWindBase(raw));
     if (!this.hasTWA || radianDelta(this.trueWindAngle(), next) >= ANGLE_DEDUP_RAD) {
       this.trueWindAngle.set(next); this.hasTWA = true;
@@ -735,6 +767,23 @@ export class WidgetWindComponent implements OnDestroy {
     this.registerPolarSlot('polarTrueWindSpeed', tws);
     this.registerPolarSlot('polarTrueWindAngle', overlay);
     this.registerPolarSlot('polarSpeedThroughWater', overlay);
+    this.registerWindShift(!!cfg.liftHeaderEnable);
+  }
+
+  // The shift slot is subscribed only while the readout is on.
+  private registerWindShift(enabled: boolean) {
+    if (enabled) {
+      this.stream.observe('windShift', this.onWindShift);
+      this.windShiftRegistered = true;
+      return;
+    }
+    if (!this.windShiftRegistered) return;
+    this.windShiftRegistered = false;
+    // A later re-enable must wait for a fresh sample rather than show the old one.
+    this.stream.unobserve('windShift');
+    clearTimeout(this.freshnessTimers.get('windShift'));
+    this.freshnessTimers.delete('windShift');
+    this.windShiftFresh.set(false);
   }
 
   // Each polar SI slot is subscribed only while a feature that reads it is on.

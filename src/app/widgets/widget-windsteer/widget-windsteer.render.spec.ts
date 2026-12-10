@@ -229,6 +229,38 @@ describe('WidgetWindComponent rendering from SI inputs', () => {
     expect(text('driftUnit')).toBe('kn');
   });
 
+  it('reads the wind shift as a lift or header in the bottom-left corner, and SHIFT -- once it stops (#626)', () => {
+    render(makeConfig({ liftHeaderEnable: true }));
+    settle();
+    expect(text('liftHeaderLabel')).toBe('SHIFT');
+    expect(text('liftHeaderValue')).toBe('--');
+
+    feedAngle('trueWindAngle', 40);
+    feedAngle('windShift', 4.4);
+    settle();
+    expect(text('liftHeaderLabel')).toBe('LIFT');
+    expect(text('liftHeaderValue')).toBe('+4°');
+
+    feedAngle('trueWindAngle', -40);
+    settle();
+    expect(text('liftHeaderLabel')).toBe('HEADER');
+    expect(text('liftHeaderValue')).toBe('−4°');
+
+    vi.advanceTimersByTime(5000);
+    feedAngle('trueWindAngle', -40);
+    settle();
+    expect(text('liftHeaderLabel')).toBe('SHIFT');
+    expect(text('liftHeaderValue')).toBe('--');
+  });
+
+  it('draws no lift/header readout with the option off', () => {
+    render(makeConfig());
+    feedAngle('trueWindAngle', 40);
+    settle();
+    expect((fixture.nativeElement as HTMLElement).querySelector('#layerLiftHeader')).toBeNull();
+    expect(callbacks.has('windShift')).toBe(false);
+  });
+
   it('places the close-hauled lines and the wind shift traces at the polar beat angle, and the run lines at its run angle', () => {
     render(makeConfig({ runLineEnable: true }));
     feedAngle('headingPath', 0);

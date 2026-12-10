@@ -3648,6 +3648,7 @@
         "enableTimeout": false,
         "filterSelfPaths": true,
         "invertRudder": false,
+        "liftHeaderEnable": false,
         "paths": {
           "appWindAngle": {
             "convertUnitTo": "deg",
@@ -3859,6 +3860,18 @@
             "pathRequired": false,
             "pathSkUnitsFilter": "m/s",
             "pathType": "number",
+            "showPathSkUnitsFilter": false,
+            "source": "default"
+          },
+          "windShift": {
+            "convertUnitTo": "deg",
+            "description": "Wind Shift",
+            "isPathConfigurable": true,
+            "path": "self.environment.wind.directionTrue.trend.shift",
+            "pathRequired": false,
+            "pathSkUnitsFilter": "rad",
+            "pathType": "number",
+            "showConvertUnitTo": false,
             "showPathSkUnitsFilter": false,
             "source": "default"
           }
@@ -4093,6 +4106,19 @@
           "pathRequired": false,
           "pathType": "number",
           "slot": "polarSpeedThroughWater",
+          "source": "default"
+        },
+        {
+          "defaultConvertUnitTo": "deg",
+          "defaultPath": "self.environment.wind.directionTrue.trend.shift",
+          "description": "Wind Shift",
+          "expectedSkUnit": "rad",
+          "hideFromConfig": false,
+          "isPathConfigurable": true,
+          "pathOptions": null,
+          "pathRequired": false,
+          "pathType": "number",
+          "slot": "windShift",
           "source": "default"
         },
         {
