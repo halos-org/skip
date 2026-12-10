@@ -379,6 +379,18 @@ describe('WidgetWindComponent freeze-then-hide on data loss (#475)', () => {
       expect(sig('appWindFresh')).toBe(false);
     } finally { vi.useRealTimers(); }
   });
+
+  it('keeps the 5s floor below a 5s update interval', () => {
+    options.set({ ...WidgetWindComponent.DEFAULT_CONFIG, updateInterval: 4000 });
+    vi.useFakeTimers();
+    try {
+      callbacks.get('appWindAngle')!(update(30));
+      vi.advanceTimersByTime(4999);
+      expect(sig('appWindFresh')).toBe(true);
+      vi.advanceTimersByTime(1);
+      expect(sig('appWindFresh')).toBe(false);
+    } finally { vi.useRealTimers(); }
+  });
 });
 
 /**
