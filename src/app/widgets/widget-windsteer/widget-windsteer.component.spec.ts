@@ -235,7 +235,7 @@ describe('WidgetWindComponent wind shift traces', () => {
       callbacks.get('trueWindAngle')!(update(null));
       expect(active()).toBe(true);   // brief null -> freeze, still shown
       expect(twa()).toBe(frozen);    // value held, not reset to 0
-      vi.advanceTimersByTime(5000);  // TTL (dataTimeout 5s) lapses with no valid sample
+      vi.advanceTimersByTime(5000);  // the 5s stale-data TTL lapses with no valid sample
       expect(active()).toBe(false);  // now hides
     } finally {
       vi.useRealTimers();
@@ -352,6 +352,30 @@ describe('WidgetWindComponent freeze-then-hide on data loss (#475)', () => {
       vi.advanceTimersByTime(4000);               // 4s since the last valid sample
       expect(sig('appWindFresh')).toBe(true);
       vi.advanceTimersByTime(1500);               // now >5s since the last valid sample
+      expect(sig('appWindFresh')).toBe(false);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('ignores a stored dataTimeout and hides 5s after the last valid sample', () => {
+    options.set({ ...WidgetWindComponent.DEFAULT_CONFIG, dataTimeout: 60 });
+    vi.useFakeTimers();
+    try {
+      callbacks.get('appWindAngle')!(update(30));
+      vi.advanceTimersByTime(4999);
+      expect(sig('appWindFresh')).toBe(true);
+      vi.advanceTimersByTime(1);
+      expect(sig('appWindFresh')).toBe(false);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('allows two sample periods when the update interval is at least 5s', () => {
+    options.set({ ...WidgetWindComponent.DEFAULT_CONFIG, updateInterval: 8000 });
+    vi.useFakeTimers();
+    try {
+      callbacks.get('appWindAngle')!(update(30));
+      vi.advanceTimersByTime(15000);
+      expect(sig('appWindFresh')).toBe(true);
+      vi.advanceTimersByTime(1000);
       expect(sig('appWindFresh')).toBe(false);
     } finally { vi.useRealTimers(); }
   });
