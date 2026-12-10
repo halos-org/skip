@@ -136,6 +136,10 @@ shape, legibility and clearance are a visual check**: the drift label, value and
 the bottom-right corner with the value legible over a large faint set arrow pointing
 `--set-rel` degrees right of the bow, all clear of the dial and the rudder arcs. Below
 0.1 m/s (`--drift 0.058` is 0.03 m/s) the value shows and the arrow does not.
+`--shift <deg>` turns on the lift/header readout and streams that wind shift on
+`environment.wind.directionTrue.trend.shift`, as Advanced Wind publishes it; the true wind is
+on starboard, so a positive shift reads `LIFT +n°` and a negative one `HEADER −n°` in the
+bottom-left corner. `--shift none` turns the readout on with no shift streamed, for `SHIFT --`.
 
 `shot-default-seed.mjs` boots an empty-dashboards profile so `DashboardService`
 seeds the bundled `DefaultDashboard` exactly as on a fresh install, then shoots every
