@@ -62,6 +62,34 @@ Traps that cost real time:
 
 The mock serves Skip's full session/config surface (`loginStatus`, `applicationData`, `/plugins`) and answers `loggedIn`, so the harness measures the signed-in path; Skip keeps its config on the server in every session shape, so a bootstrap with no config source at all boots a degraded app. See the README. Committed baselines: `pre-freeze-fixes` (11f3fbd0, before the #119/#120/#121/#122/#135 freeze fixes) and `main-freeze-fixes` (2e358f17).
 
+## Rendering the UI
+
+Every screen renders without boat hardware against the perf-harness mock Signal K server (`perf-harness/lib/server.mjs`), which serves the built bundle, a signed-in admin session, the config document and the delta stream on one origin. Background and pitfalls: the section above and `perf-harness/README.md`.
+
+- **Setup:** `npm ci` in the repo root and in `perf-harness/`. No browser download: the harness drives the installed Chrome (macOS app-bundle path by default, `CHROME_BIN` elsewhere).
+- **Build:** `npm run build:prod` → `public/`. Rebuild after changing the checked-out ref: the mock serves whatever `public/` holds.
+- **Serve** (from `perf-harness/`; a seeded Wind Steer dashboard streaming heading and apparent wind). The process runs until killed: start it in the background, wait for it to print the app URL, and kill it when done.
+
+  ```bash
+  node --input-type=module -e "import { startServer } from './lib/server.mjs'; import { serverConfigDocument, buildDashboards, windsteerWidget } from './lib/skip-config.mjs'; const s = await startServer({ publicDir: '../public', base: '/@halos-org/skip/', port: 4399 }); s.setConfigDocument(serverConfigDocument({ dashboards: buildDashboards([windsteerWidget()]) })); s.setControl({ streaming: true, rateHz: 2, selfPaths: ['navigation.headingTrue', 'environment.wind.angleApparent', 'environment.wind.speedApparent'] }); console.log(s.appUrl);"
+  ```
+
+  Other widgets: swap in another factory from `lib/skip-config.mjs` and set `selfPaths` to the paths that widget reads (the gauge and numeric factories default to `navigation.speedOverGround`; `booleanControlWidget` needs its `controls` argument). `selfValues: { '<path>': <SI value or (t) => value> }` fixes the streamed values. `serve.mjs` serves static files only, with no mock, so it is not a substitute.
+- **URL:** `http://localhost:4399/@halos-org/skip/#/page/0`; the port is the `port` argument above. A fresh browser needs no localStorage seed: Skip connects to the page's own origin. Add `?embed=1` before the `#` to drop the toolbar.
+- **A widget's options dialog:** `http://localhost:4399/@halos-org/skip/?embed=1#/widget-config/<widget-selector>`, e.g. `widget-wind-steer`. It opens about 10 s after load, once the Freeboard-SK host handshake times out, and shows the widget's default config, not the seeded one.
+- **Scripted shots:** `node shot-<name>.mjs --public ../public` (from `perf-harness/`) seeds its own dashboard and data and writes PNGs under `perf-harness/results/shots/` (gitignored). For example `node shot-windsteer.mjs --public ../public --label lift --shift 4` writes `results/shots/windsteer/lift-<theme>-<size>.png` in light, dark and night at two tile sizes. Each script's flags are in its header comment and the README.
+
+States:
+
+| State | How to reach it |
+|---|---|
+| Populated | Any `shot-*.mjs` script: `shot-windsteer.mjs` streams every path Wind Steer reads, with knots meta. Interactively, the serve command with `selfPaths` and `selfValues` covering every path the widget reads. |
+| No data (widget readouts show `--`) | The serve command without the `s.setControl(...)` call: the mock connects but streams nothing. |
+| Partial | The serve command as written (Wind Steer shows heading and apparent wind; TWS, TWA, COG, waypoint, drift and rudder stay empty). `shot-windsteer.mjs --shift none` (shift readout on, no shift streamed: `SHIFT --`); `--overlay polar` (polar overlay with no waypoint). |
+| Empty dashboard config | Not reachable as a blank screen: an empty dashboards array makes Skip seed the bundled default dashboard, which `node shot-default-seed.mjs --public ../public` renders page by page. |
+| Loading | No harness hook: the mock answers every request immediately. |
+| Error | No harness toggle: the mock always answers `loggedIn` and absorbs config writes with 200. Reaching an error state needs a change to `lib/server.mjs`. |
+
 ## Testing reality (read before touching specs)
 
 - The runner is **vitest** (`vitest.config.ts`, `environment: jsdom`) driven by `@angular/build:unit-test`. `src/test.ts` is the setup file and **monkey-patches `TestBed.configureTestingModule`** to prepend a small set of global providers to every spec.
